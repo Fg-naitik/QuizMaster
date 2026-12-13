@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}About QuizMaster — Online Assessment Platform{% endblock %}
+
+{% block content %}
+<!-- About Hero Banner -->
+<div class="about-hero" style="text-align: center; padding: 40px 16px 36px; max-width: 780px; margin: 0 auto;">
+    <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--primary); margin-bottom: 8px;">
+        Platform Overview
+    </div>
+    <h1 style="font-size: 34px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main); margin-bottom: 12px;">
+        About QuizMaster
+    </h1>
+    <p style="font-size: 16px; color: var(--text-muted); line-height: 1.6; margin: 0 auto;">
+        QuizMaster is an independent online quiz and practice platform designed to help learners test their knowledge and help administrators build and manage structured assessments.
+    </p>
+</div>
+
+<!-- Core Overview Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+    <!-- What QuizMaster Is -->
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header" style="margin-bottom: 14px;">
+            <h2 class="card-title">What is QuizMaster?</h2>
+        </div>
+        <p style="font-size: 14.5px; color: var(--text-main); line-height: 1.6; margin-bottom: 14px;">
+            QuizMaster offers a clean, focused environment for self-paced learning and multiple-choice testing. Whether you are reviewing core computer science concepts, testing general science knowledge, or practicing for exams, the platform delivers instant feedback to help you track your progress.
+        </p>
+        <p style="font-size: 14px; color: var(--text-muted); line-height: 1.55; margin: 0;">
+            Our mission is simple: <em>Discover quizzes, test your knowledge, and review your results.</em>
+        </p>
+    </div>
+
+    <!-- Who Can Use It -->
+    <div class="card" style="margin-bottom: 0;">
+        <div class="card-header" style="margin-bottom: 14px;">
+            <h2 class="card-title">Who Can Use QuizMaster?</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="padding: 12px 14px; border-radius: var(--radius-md); background: var(--bg-surface); border-left: 3px solid var(--primary);">
+                <strong style="color: var(--text-main); font-size: 14px;">Learners &amp; Students</strong>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px; margin-bottom: 0;">
+                    Register for an account, explore published quizzes, take timed assessments, and review past scores and answer explanations.
+                </p>
+            </div>
+            <div style="padding: 12px 14px; border-radius: var(--radius-md); background: var(--bg-surface); border-left: 3px solid var(--success);">
+                <strong style="color: var(--text-main); font-size: 14px;">Instructors &amp; Administrators</strong>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px; margin-bottom: 0;">
+                    Create and publish quizzes, manage question banks, review student submissions, and export grade records to CSV.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How Quizzes Work Section -->
+<div class="card" style="margin-bottom: 32px;">
+    <div class="card-header" style="margin-bottom: 16px;">
+        <h2 class="card-title">How Quizzes Work</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
+        <div style="padding: 16px; border-radius: var(--radius-md); background: var(--bg-surface);">
+            <strong style="color: var(--text-main); font-size: 14.5px;">1. Timed Assessments</strong>
+            <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; margin-bottom: 0;">
+                Quizzes feature an authoritative timer. If the countdown reaches zero, your answers are submitted automatically so no work is lost.
+            </p>
+        </div>
+
+        <div style="padding: 16px; border-radius: var(--radius-md); background: var(--bg-surface);">
+            <strong style="color: var(--text-main); font-size: 14.5px;">2. Immediate Evaluation</strong>
+            <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; margin-bottom: 0;">
+                Submissions are processed on the server upon completion, verifying each choice and calculating your percentage and letter grade.
+            </p>
+        </div>
+
+        <div style="padding: 16px; border-radius: var(--radius-md); background: var(--bg-surface);">
+            <strong style="color: var(--text-main); font-size: 14.5px;">3. Answer Explanations</strong>
+            <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; margin-bottom: 0;">
+                Review your results question-by-question with clear color indicators and explanations provided by quiz authors.
+            </p>
+        </div>
+
+        <div style="padding: 16px; border-radius: var(--radius-md); background: var(--bg-surface);">
+            <strong style="color: var(--text-main); font-size: 14.5px;">4. Attempt History</strong>
+            <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; margin-bottom: 0;">
+                All completed attempts remain saved in your profile so you can inspect historical scores and track performance trends.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Technology Architecture -->
+<div class="card" style="margin-bottom: 32px;">
+    <div class="card-header" style="margin-bottom: 16px;">
+        <h2 class="card-title">Technology Stack</h2>
+        <span class="badge badge-secondary">Full Stack Architecture</span>
+    </div>
+
+    <div class="tech-stack-grid">
+        <div class="tech-card">
+            <div class="tech-card-title">
+                Python 3 &amp; Flask
+            </div>
+            <div class="tech-card-desc">Lightweight and modular backend service using blueprints, secure sessions, and custom role decorators.</div>
+        </div>
+
+        <div class="tech-card">
+            <div class="tech-card-title">
+                SQLite (WAL Mode)
+            </div>
+            <div class="tech-card-desc">Zero-configuration relational database with Write-Ahead Logging and indexed foreign keys for rapid concurrent reads and writes.</div>
+        </div>
+
+        <div class="tech-card">
+            <div class="tech-card-title">
+                Jinja2 Templates &amp; CSS
+            </div>
+            <div class="tech-card-desc">Server-rendered templates with clean semantic HTML, responsive CSS Grid/Flexbox, and light/dark theme persistence.</div>
+        </div>
+
+        <div class="tech-card">
+            <div class="tech-card-title">
+                Werkzeug Security
+            </div>
+            <div class="tech-card-desc">Industry-standard PBKDF2-SHA256 password hashing and session cookies for authenticated user accounts.</div>
+        </div>
+    </div>
+</div>
+
+<!-- Need Help Callout -->
+<div class="card" style="padding: 28px; background: var(--bg-surface); text-align: center;">
+    <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 8px;">Looking for Help or Guidelines?</h3>
+    <p style="color: var(--text-muted); font-size: 14px; max-width: 540px; margin: 0 auto 16px; line-height: 1.55;">
+        Check our Help &amp; FAQ section for step-by-step guidance on taking quizzes, managing accounts, and administrative features.
+    </p>
+    <a href="{{ url_for('help.help_page') }}" class="btn btn-primary">
+        Visit Help &amp; FAQ Center &rarr;
+    </a>
+</div>
+{% endblock %}

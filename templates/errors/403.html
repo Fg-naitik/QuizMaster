@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied (403) | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="margin-top: 40px; padding: 60px 24px;">
+    <div class="empty-icon-wrap" style="color: var(--danger);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+    </div>
+    <h1 style="font-size: 26px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">403 &mdash; Access Forbidden</h1>
+    <p>You do not have administrative authorization to access this protected area.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Dashboard &rarr;</a>
+</div>
+{% endblock %}

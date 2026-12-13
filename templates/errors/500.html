@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Internal Server Error (500) | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="margin-top: 40px; padding: 60px 24px;">
+    <div class="empty-icon-wrap" style="color: var(--warning);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg>
+    </div>
+    <h1 style="font-size: 26px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">500 &mdash; Internal Server Error</h1>
+    <p>An unexpected server exception occurred. Database integrity has been safeguarded via transactional rollback.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Home &rarr;</a>
+</div>
+{% endblock %}

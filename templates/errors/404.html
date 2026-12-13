@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found (404) | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="margin-top: 40px; padding: 60px 24px;">
+    <div class="empty-icon-wrap" style="color: var(--primary);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+    </div>
+    <h1 style="font-size: 26px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">404 &mdash; Page Not Found</h1>
+    <p>The requested page or quiz resource does not exist or may have been relocated.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Home &rarr;</a>
+</div>
+{% endblock %}

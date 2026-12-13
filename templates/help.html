@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Help &amp; FAQ Center | QuizMaster{% endblock %}
+
+{% block content %}
+<!-- Help Center Hero Banner -->
+<div class="help-hero">
+    <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.85; margin-bottom: 8px;">
+        Knowledge Base &amp; Guides
+    </div>
+    <h1>How can we help you today?</h1>
+    <p>Find answers to common questions about exploring quizzes, taking exams, understanding results, and platform administration.</p>
+
+    <!-- Search Input Bar -->
+    <div class="faq-search-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+        <input type="text" id="faqSearch" placeholder="Search questions, timers, grading rules, troubleshooting..." aria-label="Search FAQs">
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="faq-category-pills">
+        <button type="button" class="faq-pill active" data-category="all">All Questions</button>
+        <button type="button" class="faq-pill" data-category="getting-started">Getting Started</button>
+        <button type="button" class="faq-pill" data-category="accounts">Accounts &amp; Sign In</button>
+        <button type="button" class="faq-pill" data-category="taking-quizzes">Taking Quizzes</button>
+        <button type="button" class="faq-pill" data-category="results">Results &amp; History</button>
+        <button type="button" class="faq-pill" data-category="admin">Administrator Help</button>
+    </div>
+</div>
+
+<!-- Section: Getting Started -->
+<section class="faq-section" id="gettingStartedSection">
+    <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg>
+        Getting Started
+    </h2>
+    <div class="faq-list">
+        <details class="faq-item" data-category="getting-started">
+            <summary>What is QuizMaster and how do I use it?</summary>
+            <div class="faq-answer">
+                QuizMaster is an online multiple-choice quiz platform. You can browse published quizzes from the <a href="{{ url_for('student.quizzes') }}">Explore Quizzes</a> catalog. To take a quiz and save your progress, create an account via the <a href="{{ url_for('auth.register') }}">Register</a> page, then log in and select any quiz to begin.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="getting-started">
+            <summary>Can I browse quizzes without creating an account?</summary>
+            <div class="faq-answer">
+                Yes! Anyone can browse the catalog of published quizzes, review their descriptions, question counts, and duration limits. However, to start an exam session, answer questions, and record attempts, you must sign in to an account.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="getting-started">
+            <summary>Why are some quizzes not visible in the catalog?</summary>
+            <div class="faq-answer">
+                Only quizzes marked as <strong>Published</strong> by an administrator are visible to users. If a quiz is currently in draft mode or being updated by instructors, it will remain hidden until published.
+            </div>
+        </details>
+    </div>
+</section>
+
+<!-- Section: Accounts & Sign In -->
+<section class="faq-section" id="accountsSection">
+    <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+        Accounts &amp; Sign In
+    </h2>
+    <div class="faq-list">
+        <details class="faq-item" data-category="accounts">
+            <summary>How do I register a new account?</summary>
+            <div class="faq-answer">
+                Click <a href="{{ url_for('auth.register') }}">Register</a> in the top navigation bar. Enter a unique username (3–30 characters), your email address, and a password with at least 6 characters. Once registered, sign in on the <a href="{{ url_for('auth.login') }}">Sign In</a> page to access your learner dashboard.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="accounts">
+            <summary>Can I sign in using my email or my username?</summary>
+            <div class="faq-answer">
+                Yes. The sign-in form accepts either your registered username or your registered email address along with your password.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="accounts">
+            <summary>How are passwords secured?</summary>
+            <div class="faq-answer">
+                Passwords are never stored in plain text. QuizMaster uses Werkzeug's secure PBKDF2-SHA256 cryptographic hashing with per-user salt generation to protect credentials.
+            </div>
+        </details>
+    </div>
+</section>
+
+<!-- Section: Taking Quizzes -->
+<section class="faq-section" id="takingQuizzesSection">
+    <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+        Taking Quizzes
+    </h2>
+    <div class="faq-list">
+        <details class="faq-item" data-category="taking-quizzes">
+            <summary>How does the quiz countdown timer work?</summary>
+            <div class="faq-answer">
+                Each quiz has a set duration limit in minutes. When you start an attempt, a timer counts down in the sticky sidebar. Under 60 seconds, the timer pulses to warn you. When the timer hits 00:00, the system automatically submits your selected answers so you don't lose credit.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="taking-quizzes">
+            <summary>What happens if my browser closes or my internet disconnects during a quiz?</summary>
+            <div class="faq-answer">
+                Your active attempt is saved on the server in an <code>in_progress</code> state. As long as the quiz duration has not expired, simply return to QuizMaster, log in, and click <strong>Resume Quiz</strong> from your dashboard or attempt history. Remaining time is calculated from your original start timestamp.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="taking-quizzes">
+            <summary>Can I change my answers before submitting?</summary>
+            <div class="faq-answer">
+                Yes. You can modify any option selection as many times as you like before clicking <strong>Finish &amp; Submit Quiz</strong>. You can also click numbers on the question jump palette to jump directly to any question.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="taking-quizzes">
+            <summary>What happens if I submit with unanswered questions?</summary>
+            <div class="faq-answer">
+                A confirmation dialog alerts you with the exact count of unanswered questions, giving you the choice to review your answers or proceed with submission. Unanswered questions receive 0 marks.
+            </div>
+        </details>
+    </div>
+</section>
+
+<!-- Section: Results & History -->
+<section class="faq-section" id="resultsSection">
+    <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+        Results &amp; Attempt History
+    </h2>
+    <div class="faq-list">
+        <details class="faq-item" data-category="results">
+            <summary>How is my quiz score calculated?</summary>
+            <div class="faq-answer">
+                Scoring is performed automatically on the server upon submission. Your selected choices are compared against the author's answer key with whitespace and case canonicalization. Your final percentage and standard letter grade (A+, A, B, C, D, F) are computed instantly.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="results">
+            <summary>Can I review the questions and correct answers after submitting?</summary>
+            <div class="faq-answer">
+                Yes. Immediately upon submission (and any time later via <a href="{{ url_for('student.history') }}">Attempt History</a>), you can view a full question-by-question breakdown with your selected answer, the correct answer, and an educational explanation.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="results">
+            <summary>Can other users see my quiz results?</summary>
+            <div class="faq-answer">
+                No. Individual attempt results are private to your user account and accessible only by you and authorized system administrators.
+            </div>
+        </details>
+    </div>
+</section>
+
+<!-- Section: Administrator Help -->
+<section class="faq-section" id="adminSection">
+    <h2>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" /></svg>
+        Administrator Help
+    </h2>
+    <div class="faq-list">
+        <details class="faq-item" data-category="admin">
+            <summary>How do I create a new quiz?</summary>
+            <div class="faq-answer">
+                From the <a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>, click <strong>Create New Quiz</strong>. Enter the title, description, and time limit in minutes. Once saved, add questions via the <strong>Questions</strong> action in the quiz table.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="admin">
+            <summary>How do I publish or unpublish a quiz?</summary>
+            <div class="faq-answer">
+                On the <a href="{{ url_for('admin.manage_quizzes') }}">Manage Quizzes</a> page, each quiz card displays an <strong>Unpublish / Publish</strong> toggle button. Draft quizzes remain hidden from learner catalogs until published.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="admin">
+            <summary>How can I export student attempt logs to CSV?</summary>
+            <div class="faq-answer">
+                On the <a href="{{ url_for('admin.attempts') }}">Attempts</a> page or from the Admin Dashboard, click the <strong>Export CSV</strong> button. A clean spreadsheet containing attempt IDs, usernames, scores, percentages, and timestamps will download immediately.
+            </div>
+        </details>
+
+        <details class="faq-item" data-category="admin">
+            <summary>Where can I inspect administrative actions?</summary>
+            <div class="faq-answer">
+                All administrative events—such as quiz creation, edits, deletions, question updates, and sign-ins—are recorded in the <a href="{{ url_for('admin.audit_logs') }}">System Audit Logs</a> table with timestamps and client IP addresses.
+            </div>
+        </details>
+    </div>
+</section>
+
+<!-- No Search Results Empty State (hidden by default) -->
+<div id="faqNoResults" class="empty-state" style="display: none; margin: 32px 0;">
+    <div class="empty-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+    </div>
+    <h3>No matching questions found</h3>
+    <p>Try searching with different keywords or switch to "All Questions" category.</p>
+</div>
+
+<!-- Reference Box -->
+<div class="card" style="margin-top: 36px; padding: 24px; background: var(--bg-surface); text-align: center;">
+    <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">Need deeper technical instructions?</h3>
+    <p style="color: var(--text-muted); font-size: 13.5px; max-width: 520px; margin: 0 auto 14px;">
+        For comprehensive step-by-step guidance, refer to the User Manual or explore our About page.
+    </p>
+    <a href="{{ url_for('help.about_page') }}" class="btn btn-secondary btn-sm">
+        About QuizMaster &rarr;
+    </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/help.js') }}"></script>
+{% endblock %}
