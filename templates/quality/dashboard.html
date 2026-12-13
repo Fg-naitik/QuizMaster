@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Quality &amp; Reliability | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">Admin Portal / Internal Operations</div>
+        <h1>Quality &amp; Reliability</h1>
+        <p>Measured operational indicators and controlled improvement records. Unavailable measures are not estimated.</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a class="btn btn-primary" href="{{ url_for('quality.issues') }}">Issue Resolution</a>
+        <a class="btn btn-secondary" href="{{ url_for('quality.risk_register') }}">Risk Register</a>
+        <a class="btn btn-secondary" href="{{ url_for('quality.continuous_improvement') }}">Continuous Improvement</a>
+        <a class="btn btn-secondary" href="{{ url_for('quality.stakeholders') }}">Stakeholders</a>
+        <a class="btn btn-secondary" href="{{ url_for('quality.requirements_mapping') }}">Requirements Mapping</a>
+        <a class="btn btn-secondary" href="{{ url_for('quality.issue_distribution') }}">Issue Distribution</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Completed attempts</div><div class="stat-value">{{ summary.attempts }}</div><div class="stat-sub">Recorded assessment attempts</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Completion rate</div><div class="stat-value">{{ summary.completion_rate if summary.completion_rate is not none else 'Unavailable' }}{% if summary.completion_rate is not none %}%{% endif %}</div><div class="stat-sub">Finalized attempts only</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Submission success rate</div><div class="stat-value">{{ summary.submission_success_rate if summary.submission_success_rate is not none else 'Unavailable' }}{% if summary.submission_success_rate is not none %}%{% endif %}</div><div class="stat-sub">Completed ÷ recorded attempts</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Average submission latency</div><div class="stat-value">{{ summary.average_latency_ms if summary.average_latency_ms is not none else 'Unavailable' }}{% if summary.average_latency_ms is not none %} ms{% endif %}</div><div class="stat-sub">From recorded submission telemetry</div></div></div>
+</div>
+
+<div class="stats-grid" style="margin-top: 18px;">
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Unresolved issues</div><div class="stat-value">{{ summary.unresolved_issues }}</div><div class="stat-sub">Observed issue records only</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">High-priority issues</div><div class="stat-value">{{ summary.high_priority_issues }}</div><div class="stat-sub">High or critical severity</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Open risk records</div><div class="stat-value">{{ summary.open_risks }}</div><div class="stat-sub">Includes proposed templates pending assessment</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Elevated risks</div><div class="stat-value">{{ summary.elevated_risks }}</div><div class="stat-sub">Priority score ≥ 200 or severity 9–10</div></div></div>
+</div>
+
+<div class="stats-grid" style="margin-top: 18px;">
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Feedback satisfaction</div><div class="stat-value">{{ summary.average_feedback_rating if summary.average_feedback_rating is not none else 'Unavailable' }}{% if summary.average_feedback_rating is not none %} / 5{% endif %}</div><div class="stat-sub">{{ summary.feedback_count }} recorded examination feedback item{{ '' if summary.feedback_count == 1 else 's' }}</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Resolved observed issues</div><div class="stat-value">{{ summary.resolved_issues }}</div><div class="stat-sub">Average resolution: {{ summary.average_resolution_hours if summary.average_resolution_hours is not none else 'Unavailable' }}{% if summary.average_resolution_hours is not none %} hours{% endif %}</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Grading error rate</div><div class="stat-value">Unavailable</div><div class="stat-sub">No independently verified measurement source</div></div></div>
+    <div class="stat-card"><div class="stat-info"><div class="stat-label">Report generation success</div><div class="stat-value">Unavailable</div><div class="stat-sub">No success/failure telemetry recorded</div></div></div>
+</div>
+
+<div class="card" style="margin-top: 26px;">
+    <div class="card-header"><div><h2 class="card-title">Issue Distribution</h2><p>Observed issue frequency by category, ordered from highest to lowest.</p></div></div>
+    {% if summary.issue_distribution %}
+    <div class="table-responsive"><table class="table"><thead><tr><th>Category</th><th>Occurrences</th></tr></thead><tbody>{% for row in summary.issue_distribution %}<tr><td>{{ row.category }}</td><td>{{ row.count }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}
+    <div class="empty-state"><h3>No observed issues yet</h3><p>Issue distribution will appear after an administrator records operational issues.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

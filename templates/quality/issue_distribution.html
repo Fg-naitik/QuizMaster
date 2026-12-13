@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Issue Distribution | QuizMaster{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title-group"><div class="page-eyebrow"><a href="{{ url_for('quality.dashboard') }}">&larr; Quality &amp; Reliability</a></div><h1>Issue Distribution</h1><p>Pareto-style ranking of observed operational issue categories. Proposed templates and legacy examples are excluded.</p></div></div>
+<div class="stats-grid"><div class="stat-card"><div class="stat-info"><div class="stat-label">Observed issue occurrences</div><div class="stat-value">{{ distribution.total }}</div><div class="stat-sub">Recorded issue data only</div></div></div></div>
+<div class="card">{% if distribution.rows %}<div class="table-responsive"><table class="table"><thead><tr><th>Rank</th><th>Category</th><th>Occurrences</th><th>Share</th><th>Cumulative share</th></tr></thead><tbody>{% for item in distribution.rows %}<tr><td>{{ loop.index }}</td><td><strong>{{ item.category }}</strong></td><td>{{ item.occurrence_count }}</td><td>{{ item.percentage }}%</td><td>{{ item.cumulative_percentage }}%</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><h3>No observed issues</h3><p>The distribution will populate after operational issue records are created.</p></div>{% endif %}</div>
+{% endblock %}

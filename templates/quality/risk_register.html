@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Risk Register | QuizMaster{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow"><a href="{{ url_for('quality.dashboard') }}">&larr; Quality &amp; Reliability</a></div>
+        <h1>Risk Register</h1>
+        <p>Risk Priority Score = Severity × Occurrence × Detection. Revised scores require documented corrective action and verification.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('quality.new_risk') }}">Add Risk</a>
+</div>
+<div class="card" style="margin-bottom:22px"><p><strong>Rating guidance:</strong> use 1–10 for every factor. A higher detection score means a failure is harder to detect. Entries marked <em>Proposed</em> are templates, not observed incidents.</p></div>
+<div class="card" style="padding:16px 20px; margin-bottom:22px">
+    <form method="get" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+        <div class="form-group" style="margin:0;min-width:180px"><label for="risk-status">Status</label><select class="form-control" id="risk-status" name="status"><option value="">All statuses</option>{% for item in risk_statuses %}<option value="{{ item }}" {% if item == selected_status %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div class="form-group" style="margin:0;min-width:200px"><label for="risk-module">Module</label><select class="form-control" id="risk-module" name="module"><option value="">All modules</option>{% for item in modules %}<option value="{{ item }}" {% if item == selected_module %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div class="form-group" style="margin:0;min-width:180px"><label for="min-priority">Minimum score</label><input class="form-control" id="min-priority" type="number" min="1" max="1000" name="min_priority" value="{{ selected_min_priority }}" placeholder="e.g. 200"></div>
+        <button class="btn btn-secondary btn-sm">Filter</button>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('quality.export_risks', status=selected_status, module=selected_module, min_priority=selected_min_priority) }}">Export filtered CSV</a>
+    </form>
+</div>
+<div class="card"><div class="table-responsive"><table class="table"><thead><tr><th>Risk ID</th><th>Module / Process</th><th>Potential Failure</th><th>S</th><th>O</th><th>D</th><th>Risk Priority Score</th><th>Status</th><th>Review</th></tr></thead><tbody>{% for risk in risks %}<tr><td><a href="{{ url_for('quality.risk_detail', risk_id=risk.id) }}"><strong>{{ risk.risk_code }}</strong></a><br><small>{{ risk.record_origin|replace('_', ' ')|title }}</small></td><td>{{ risk.module }}<br><small>{{ risk.process }}</small></td><td>{{ risk.potential_failure }}</td><td>{{ risk.severity }}</td><td>{{ risk.occurrence }}</td><td>{{ risk.detection }}</td><td><strong>{{ risk.priority_score }}</strong>{% if risk.residual_priority_score is not none %}<br><small>Revised: {{ risk.residual_priority_score }}</small>{% endif %}</td><td>{{ risk.status }}</td><td><a class="btn btn-secondary btn-sm" href="{{ url_for('quality.risk_detail', risk_id=risk.id) }}">View / reassess</a></td></tr>{% else %}<tr><td colspan="9">No risk records match the selected filters.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
