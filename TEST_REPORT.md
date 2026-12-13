@@ -234,3 +234,12 @@ This read-only closeout confirmed the current three-portal implementation and al
 # 82 passed in 179.07s (0:02:59)
 ```
 
+## Git publication verification — 14 December 2026
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q
+# 82 passed in 227.25s (0:03:47)
+```
+
+The suite ran against its isolated temporary databases. No production database, local credentials, uploads, or Git remote were used.
+
