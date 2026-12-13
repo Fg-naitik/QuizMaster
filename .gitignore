@@ -1,0 +1,58 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases, backups & logs
+*.db
+*.db.*
+*.sqlite
+*.sqlite.*
+*.sqlite3
+*.sqlite-*
+*.db-journal
+*.db-wal
+*.db-shm
+*.db.bak
+*.bak
+*.backup
+*.log
+
+# Private local configuration, credentials & key material
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credential*.local.*
+*credentials*.local.*
+*secret*.local.*
+*token*.local.*
+
+# Generated personal data, imports, reports & temporary artifacts
+uploads/
+tmp/
+output/
+reports/
+scratch/
+demo_credentials.local.txt
+
+# IDEs & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
