@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}System Audit Logs | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+            Security &amp; Traceability
+        </div>
+        <h1>System Audit Logs</h1>
+        <p>Immutable audit trail of administrative operations, curriculum edits, and authentication events.</p>
+    </div>
+</div>
+
+<div class="card">
+    {% if logs %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Log ID</th>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Entity</th>
+                        <th>Details</th>
+                        <th>Client IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in logs %}
+                        <tr>
+                            <td><span style="font-family: var(--font-mono); font-weight: 600;">#{{ l['id'] }}</span></td>
+                            <td style="font-size: 13px; color: var(--text-muted); font-family: var(--font-mono);">{{ l['created_at'] }}</td>
+                            <td><strong>{{ l['username'] or 'System' }}</strong></td>
+                            <td>
+                                <span class="badge badge-primary">{{ l['action'] }}</span>
+                            </td>
+                            <td>{{ l['entity_type'] or '-' }} {% if l['entity_id'] %}#{{ l['entity_id'] }}{% endif %}</td>
+                            <td style="max-width: 320px; word-break: break-word; font-size: 13px;">{{ l['details'] or '-' }}</td>
+                            <td><code style="font-size: 12px; font-family: var(--font-mono); background: var(--bg-surface); padding: 2px 6px; border-radius: 4px;">{{ l['ip_address'] or '127.0.0.1' }}</code></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+            </div>
+            <h3>No audit records recorded yet</h3>
+            <p>Administrative and user events will be logged here automatically.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

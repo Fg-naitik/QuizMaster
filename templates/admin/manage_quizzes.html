@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Quizzes | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+            Curriculum Management
+        </div>
+        <h1>Manage Quizzes</h1>
+        <p>Create, configure, publish, and structure examinations available to students.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('admin.create_quiz_view') }}" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            Create New Quiz
+        </a>
+    </div>
+</div>
+
+{% if quizzes %}
+    <div class="quiz-grid">
+        {% for quiz in quizzes %}
+            <article class="quiz-card">
+                <div>
+                    <div class="quiz-card-header">
+                        <div class="quiz-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                                <h3>{{ quiz['title'] }}</h3>
+                                {% if quiz['is_published'] %}
+                                    <span class="badge badge-success">Published</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Draft (Hidden)</span>
+                                {% endif %}
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+                                Created {{ quiz['created_at'].split()[0] if quiz['created_at'] else '' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="quiz-card-desc">
+                        {{ quiz['description'] or 'No description provided.' }}
+                    </p>
+                </div>
+
+                <div>
+                    <div class="quiz-meta">
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                            {{ quiz['duration'] }} mins
+                        </span>
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" /></svg>
+                            {{ quiz['question_count'] }} questions
+                        </span>
+                        <span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" /></svg>
+                            {{ quiz['attempt_count'] }} attempts
+                        </span>
+                    </div>
+
+                    <div class="quiz-card-actions" style="flex-wrap: wrap;">
+                        <a href="{{ url_for('admin.manage_questions', quiz_id=quiz['id']) }}" class="btn btn-primary btn-sm">
+                            Manage Questions ({{ quiz['question_count'] }})
+                        </a>
+                        <a href="{{ url_for('admin.edit_quiz', quiz_id=quiz['id']) }}" class="btn btn-secondary btn-sm">
+                            Edit
+                        </a>
+                        
+                        <form method="POST" action="{{ url_for('admin.toggle_publish', quiz_id=quiz['id']) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-secondary btn-sm" title="Toggle visibility to students">
+                                {% if quiz['is_published'] %}Unpublish{% else %}Publish{% endif %}
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ url_for('admin.delete_quiz_view', quiz_id=quiz['id']) }}" onsubmit="return confirm('Permanently delete this quiz, all its questions, and historical attempts?');" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg>
+        </div>
+        <h3>No quizzes created yet</h3>
+        <p>Get started by creating your first quiz assessment using the button below.</p>
+        <a href="{{ url_for('admin.create_quiz_view') }}" class="btn btn-primary">Create First Quiz &rarr;</a>
+    </div>
+{% endif %}
+{% endblock %}

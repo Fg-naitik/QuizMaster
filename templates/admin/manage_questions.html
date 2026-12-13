@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Questions: {{ quiz['title'] }} | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <a href="{{ url_for('admin.manage_quizzes') }}" style="color: inherit;">&larr; Quizzes</a> / Question Management
+        </div>
+        <h1>{{ quiz['title'] }}</h1>
+        <p>Total Questions: <strong>{{ questions|length }}</strong> &bull; Allotted Duration: <strong>{{ quiz['duration'] }} mins</strong></p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ url_for('admin.add_question_view', quiz_id=quiz['id']) }}" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            Add New Question
+        </a>
+    </div>
+</div>
+
+{% if questions %}
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        {% for q in questions %}
+            <article class="card" style="margin-bottom: 0;">
+                <div class="card-header">
+                    <span style="font-size: 12.5px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; background: var(--primary-light); padding: 3px 10px; border-radius: var(--radius-full);">
+                        Question {{ loop.index }}
+                    </span>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ url_for('admin.edit_question_view', question_id=q['id']) }}" class="btn btn-secondary btn-sm">
+                            Edit
+                        </a>
+                        <form method="POST" action="{{ url_for('admin.delete_question_view', question_id=q['id']) }}" onsubmit="return confirm('Delete this question permanently?');" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 16.5px; font-weight: 600; margin-bottom: 18px; color: var(--text-main); line-height: 1.4;">
+                    {{ q['question'] }}
+                </h3>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px;">
+                    <div style="padding: 12px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); {% if q['correct_answer'] == 'A' %}background: var(--success-bg); border-color: var(--success); font-weight: 700; color: var(--success-text);{% endif %}">
+                        <strong>A:</strong> {{ q['option_a'] }}
+                        {% if q['correct_answer'] == 'A' %}<span class="badge badge-success" style="margin-left: 6px;">Key</span>{% endif %}
+                    </div>
+                    <div style="padding: 12px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); {% if q['correct_answer'] == 'B' %}background: var(--success-bg); border-color: var(--success); font-weight: 700; color: var(--success-text);{% endif %}">
+                        <strong>B:</strong> {{ q['option_b'] }}
+                        {% if q['correct_answer'] == 'B' %}<span class="badge badge-success" style="margin-left: 6px;">Key</span>{% endif %}
+                    </div>
+                    <div style="padding: 12px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); {% if q['correct_answer'] == 'C' %}background: var(--success-bg); border-color: var(--success); font-weight: 700; color: var(--success-text);{% endif %}">
+                        <strong>C:</strong> {{ q['option_c'] }}
+                        {% if q['correct_answer'] == 'C' %}<span class="badge badge-success" style="margin-left: 6px;">Key</span>{% endif %}
+                    </div>
+                    <div style="padding: 12px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); {% if q['correct_answer'] == 'D' %}background: var(--success-bg); border-color: var(--success); font-weight: 700; color: var(--success-text);{% endif %}">
+                        <strong>D:</strong> {{ q['option_d'] }}
+                        {% if q['correct_answer'] == 'D' %}<span class="badge badge-success" style="margin-left: 6px;">Key</span>{% endif %}
+                    </div>
+                </div>
+
+                <div style="font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
+                    <span>Correct Answer Key: <strong style="color: var(--success);">Option {{ q['correct_answer'] }}</strong></span>
+                </div>
+
+                {% if q['explanation'] %}
+                    <div class="explanation-box" style="margin-top: 14px;">
+                        <strong style="color: var(--primary);">Pedagogical Explanation:</strong>
+                        <p style="margin-top: 4px; color: var(--text-main);">{{ q['explanation'] }}</p>
+                    </div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" /></svg>
+        </div>
+        <h3>No questions in this quiz yet</h3>
+        <p>This quiz cannot be taken by students until at least one multiple-choice question is added.</p>
+        <a href="{{ url_for('admin.add_question_view', quiz_id=quiz['id']) }}" class="btn btn-primary">
+            Add First Question &rarr;
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

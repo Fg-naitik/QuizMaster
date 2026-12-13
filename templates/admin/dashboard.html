@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Dashboard | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" /></svg>
+            Administrative Overview
+        </div>
+        <h1>System &amp; Assessment Operations</h1>
+        <p>Monitor real-time platform statistics, manage curriculum, and audit quality telemetry.</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin.create_quiz_view') }}" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            Create New Quiz
+        </a>
+        <a href="{{ url_for('admin.manage_quizzes') }}" class="btn btn-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+            Manage Quizzes
+        </a>
+    </div>
+</div>
+
+<!-- High-Level KPI Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" /></svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Registered Students</div>
+            <div class="stat-value">{{ student_count }}</div>
+            <div class="stat-sub">Active learner accounts</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Total Quizzes</div>
+            <div class="stat-value">{{ quiz_count }}</div>
+            <div class="stat-sub">Configured assessments</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" /></svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Question Bank</div>
+            <div class="stat-value">{{ question_count }}</div>
+            <div class="stat-sub">Verified MCQs</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" /></svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-label">Total Attempts</div>
+            <div class="stat-value">{{ attempt_count }}</div>
+            <div class="stat-sub">Avg Score: <strong>{{ avg_score }}%</strong></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Recent Student Submissions Table -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Student Submissions</h2>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('admin.export_attempts') }}" class="btn btn-secondary btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Export CSV
+            </a>
+            <a href="{{ url_for('admin.attempts') }}" class="btn btn-secondary btn-sm">View All Attempts &rarr;</a>
+        </div>
+    </div>
+
+    {% if recent_attempts %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Attempt #</th>
+                        <th>Student</th>
+                        <th>Quiz Title</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Status</th>
+                        <th>Latency</th>
+                        <th>Submitted At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in recent_attempts %}
+                        <tr>
+                            <td><span style="font-family: var(--font-mono); font-weight: 600;">#{{ a['id'] }}</span></td>
+                            <td><strong>{{ a['username'] }}</strong></td>
+                            <td>{{ a['quiz_title'] }}</td>
+                            <td>{{ a['score'] }} / {{ a['total_questions'] }}</td>
+                            <td><strong>{{ a['percentage'] }}%</strong></td>
+                            <td>
+                                {% if a['status'] == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif a['status'] == 'timed_out' %}
+                                    <span class="badge badge-warning">Timed Out</span>
+                                {% else %}
+                                    <span class="badge badge-primary">In Progress</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span style="font-family: var(--font-mono); font-size: 13px;">
+                                    ⚡ {{ a['submission_latency_ms'] }} ms
+                                </span>
+                            </td>
+                            <td style="font-size: 13px; color: var(--text-muted);">{{ a['submitted_at'] or a['started_at'] }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.attempt_detail_view', attempt_id=a['id']) }}" class="btn btn-outline-primary btn-sm">
+                                    Review &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state" style="padding: 36px 20px;">
+            <div class="empty-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" /></svg>
+            </div>
+            <h3>No student attempts yet</h3>
+            <p>Student quiz submissions and automatic scoring will display here in real time.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

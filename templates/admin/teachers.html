@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Management — College Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('admin.dashboard') }}">Administration</a> &rsaquo; <span>Faculty Management</span>
+        </div>
+        <h1 class="page-title">Institution Faculty Management</h1>
+        <p class="page-subtitle">Provision professor and instructor accounts, associate departments, and allocate teaching subjects.</p>
+    </div>
+</div>
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- Add Faculty Member -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Onboard New Faculty Member</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.teachers') }}">
+                <input type="hidden" name="action" value="create_teacher">
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="full_name" class="form-label">Full Name *</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Dr. Jane Smith" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="username" class="form-label">Username *</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="e.g. janesmith" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="email" class="form-label">Institutional Email *</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="e.g. janesmith@college.edu" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="password" class="form-label">Initial Password *</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Minimum 6 characters" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="department_id" class="form-label">Academic Department</label>
+                    <select id="department_id" name="department_id" class="form-control">
+                        <option value="">-- Select Department --</option>
+                        {% for d in departments %}
+                            <option value="{{ d.id }}">{{ d.name }} ({{ d.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="role" class="form-label">Faculty Role</label>
+                    <select id="role" name="role" class="form-control">
+                        <option value="teacher" selected>Teacher / Instructor</option>
+                        <option value="assistant_teacher">Assistant Teacher (Co-Instructor)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Create Faculty Account &rsaquo;
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Class & Subject -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Assign Course &amp; Class Section</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.teachers') }}">
+                <input type="hidden" name="action" value="assign_class">
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="teacher_id" class="form-label">Select Teacher *</label>
+                    <select id="teacher_id" name="teacher_id" class="form-control" required>
+                        <option value="">-- Choose Instructor --</option>
+                        {% for t in teachers %}
+                            <option value="{{ t.id }}">{{ t.full_name or t.username }} (@{{ t.username }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label for="class_id" class="form-label">Select Class Section *</label>
+                    <select id="class_id" name="class_id" class="form-control" required>
+                        <option value="">-- Choose Class Section --</option>
+                        {% for c in classes %}
+                            <option value="{{ c.id }}">{{ c.name }} (Section {{ c.section }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="subject" class="form-label">Subject Title *</label>
+                    <input type="text" id="subject" name="subject" class="form-control" placeholder="e.g. Operating Systems" required>
+                </div>
+
+                <button type="submit" class="btn btn-secondary" style="width: 100%;">
+                    Assign Teacher to Class &rsaquo;
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Active Faculty Roster -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Active Faculty Roster</h2>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Faculty Member</th>
+                        <th>Department</th>
+                        <th>Assigned Classes &amp; Subjects</th>
+                        <th>Quizzes Authored</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in teachers %}
+                    <tr>
+                        <td>
+                            <strong style="font-size: 0.95rem;">{{ t.full_name or t.username }}</strong>
+                            <div style="font-size: 11px; color: var(--text-muted);">{{ t.email }} &bull; @{{ t.username }}</div>
+                        </td>
+                        <td>{{ t.department_name or 'General Faculty' }}</td>
+                        <td>
+                            {% if t.assignments %}
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    {% for a in t.assignments %}
+                                        <div style="font-size: 12px;">
+                                            &bull; <strong>{{ a.subject }}</strong>: {{ a.class_name }} (Sec {{ a.section }})
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size: 12px;">No classes assigned</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ t.quiz_count }}</strong> exams</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

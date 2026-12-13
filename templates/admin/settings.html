@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Institution Settings &amp; Integrations — College Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('admin.dashboard') }}">Administration</a> &rsaquo; <span>Settings &amp; Integrations</span>
+        </div>
+        <h1 class="page-title">Certificate Branding, API Keys &amp; Webhooks</h1>
+        <p class="page-subtitle">Customize institutional credentials and manage LMS/REST integration credentials for {{ college.name }}.</p>
+    </div>
+</div>
+
+{% if new_token_plaintext %}
+<div class="card" style="margin-bottom: 24px; border: 2px solid var(--success); background: var(--success-bg); padding: 20px;">
+    <strong style="color: var(--success-text);">New API Key Created — Copy Safely Now:</strong>
+    <div style="margin-top: 8px; font-family: var(--font-mono); font-size: 14px; background: var(--bg-card); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color);">
+        {{ new_token_plaintext }}
+    </div>
+</div>
+{% endif %}
+
+{% if new_webhook_secret %}
+<div class="card" style="margin-bottom: 24px; border: 2px solid var(--warning); background: var(--warning-bg); padding: 20px;">
+    <strong style="color: var(--warning-text);">New Webhook Signing Secret — Copy Safely Now:</strong>
+    <div style="margin-top: 8px; font-family: var(--font-mono); font-size: 14px; background: var(--bg-card); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color);">
+        {{ new_webhook_secret }}
+    </div>
+    <p style="margin: 10px 0 0; font-size: 12px; color: var(--text-muted);">Each delivery includes <code>X-QuizMaster-Timestamp</code> and an HMAC-SHA256 <code>X-QuizMaster-Signature</code> over <code>timestamp.payload</code>.</p>
+</div>
+{% endif %}
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- Certificate Branding -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Institutional Certificate Branding</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.settings') }}">
+                <input type="hidden" name="action" value="branding">
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label">Certificate Heading</label>
+                    <input type="text" name="certificate_title" class="form-control" value="{{ college.certificate_title or 'Certificate of Achievement' }}" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label">Certificate Subtitle</label>
+                    <input type="text" name="certificate_subtitle" class="form-control" value="{{ college.certificate_subtitle or 'Awarded for Excellence in Academic Assessment' }}" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label">Authorized Signatory Name &amp; Title</label>
+                    <input type="text" name="certificate_signatory" class="form-control" value="{{ college.certificate_signatory or 'Director of Academic Affairs' }}" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label class="form-label">Brand Accent Color</label>
+                    <input type="color" name="brand_color" class="form-control" style="height: 42px; padding: 4px;" value="{{ college.brand_color or '#4f46e5' }}">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Certificate Branding</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- REST API Keys -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">REST API v1 Access Keys</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.settings') }}" style="display: flex; gap: 8px; margin-bottom: 16px;">
+                <input type="hidden" name="action" value="create_token">
+                <input type="text" name="token_name" class="form-control" placeholder="Integration Name (e.g. Moodle LMS Sync)" required>
+                <button type="submit" class="btn btn-primary btn-sm" style="white-space: nowrap;">Generate Key</button>
+            </form>
+
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                Endpoints: <code>GET /api/v1/quizzes</code> &bull; <code>GET /api/v1/quizzes/&lt;id&gt;/results</code> (Header: <code>X-API-Key</code>)
+            </div>
+
+            {% if tokens %}
+                <table class="data-table">
+                    <thead><tr><th>Name</th><th>Prefix</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for t in tokens %}
+                        <tr>
+                            <td><strong>{{ t.name }}</strong></td>
+                            <td><code>{{ t.token_prefix }}...</code></td>
+                            <td>
+                                {% if t.is_active %}<span class="badge badge-success">Active</span>
+                                {% else %}<span class="badge badge-danger">Revoked</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if t.is_active %}
+                                <form method="POST" action="{{ url_for('admin.settings') }}">
+                                    <input type="hidden" name="action" value="revoke_token">
+                                    <input type="hidden" name="token_id" value="{{ t.id }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Revoke</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: var(--text-muted); font-size: 13px;">No API keys issued yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Outbound Webhooks -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">LMS &amp; External Webhooks</h2>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.settings') }}" style="display: grid; grid-template-columns: 1fr 2fr 1fr auto; gap: 10px; margin-bottom: 16px;">
+            <input type="hidden" name="action" value="create_webhook">
+            <input type="text" name="webhook_name" class="form-control" placeholder="Webhook Name" required>
+            <input type="url" name="target_url" class="form-control" placeholder="https://lms.college.edu/webhook" required>
+            <select name="event_type" class="form-control">
+                <option value="attempt.submitted">attempt.submitted</option>
+                <option value="certificate.issued">certificate.issued</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Register Webhook</button>
+        </form>
+
+        {% if webhooks %}
+            <table class="data-table">
+                <thead><tr><th>Name</th><th>Target URL</th><th>Event</th><th>Last Delivery</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for h in webhooks %}
+                    <tr>
+                        <td><strong>{{ h.name }}</strong></td>
+                        <td><code>{{ h.target_url }}</code></td>
+                        <td><span class="badge badge-info">{{ h.event_type }}</span></td>
+                        <td>{{ h.last_status or 'Pending' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.settings') }}">
+                                <input type="hidden" name="action" value="delete_webhook">
+                                <input type="hidden" name="webhook_id" value="{{ h.id }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="color: var(--text-muted); font-size: 13px;">No outbound webhooks registered.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

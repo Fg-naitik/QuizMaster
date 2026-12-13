@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Hierarchy &amp; Classes — College Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('admin.dashboard') }}">Administration</a> &rsaquo; <span>Academic Setup</span>
+        </div>
+        <h1 class="page-title">Departments, Courses &amp; Class Sections</h1>
+        <p class="page-subtitle">Configure institutional structure, degree programs, class sections, and student enrollments.</p>
+    </div>
+</div>
+
+<!-- 4-Column Creation Forms -->
+<div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 24px;">
+    <!-- Academic Session -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1rem;">0. Academic Session</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.classes') }}">
+                <input type="hidden" name="action" value="create_session">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Session Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Academic Session 2027-28" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="start_date" class="form-control">
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Create Session</button>
+            </form>
+        </div>
+    </div>
+    <!-- 1. Department -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1rem;">1. Add Department</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.classes') }}">
+                <input type="hidden" name="action" value="create_dept">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Department Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Electrical Engineering" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label class="form-label">Code *</label>
+                    <input type="text" name="code" class="form-control" placeholder="e.g. EE" style="text-transform: uppercase;" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Create Department</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Course -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1rem;">2. Add Degree Course</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.classes') }}">
+                <input type="hidden" name="action" value="create_course">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Department *</label>
+                    <select name="department_id" class="form-control" required>
+                        {% for d in departments %}
+                            <option value="{{ d.id }}">{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Course Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. B.Tech Computer Science" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label class="form-label">Code *</label>
+                    <input type="text" name="code" class="form-control" placeholder="e.g. BT-CSE" style="text-transform: uppercase;" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Create Course</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Class Section -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1rem;">3. Create Class Section</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.classes') }}">
+                <input type="hidden" name="action" value="create_class">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Course Program *</label>
+                    <select name="course_id" class="form-control" required>
+                        {% for co in courses %}
+                            <option value="{{ co.id }}">{{ co.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Academic Session *</label>
+                    <select name="session_id" class="form-control" required>
+                        {% for s in academic_sessions %}
+                            <option value="{{ s.id }}">{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Class Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. CSE Year 4" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label class="form-label">Section *</label>
+                    <input type="text" name="section" class="form-control" value="A" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Create Class Section</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Enroll Student & Class List View -->
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+    <!-- Classes Overview -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Current Class Sections</h2>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Class Section</th>
+                            <th>Degree Course</th>
+                            <th>Session</th>
+                            <th>Enrolled Students</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cl in classes %}
+                        <tr>
+                            <td>
+                                <strong>{{ cl.name }}</strong>
+                                <span class="badge badge-primary" style="margin-left: 6px;">Sec {{ cl.section }}</span>
+                            </td>
+                            <td>{{ cl.course_name or '—' }}</td>
+                            <td>{{ cl.session_name or '—' }}</td>
+                            <td><strong>{{ cl.student_count }}</strong> students</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Class Enrollment -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Enroll Student in Class</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.classes') }}">
+                <input type="hidden" name="action" value="enroll_student">
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label">Select Student *</label>
+                    <select name="student_id" class="form-control" required>
+                        <option value="">-- Choose Candidate --</option>
+                        {% for s in students %}
+                            <option value="{{ s.id }}">
+                                {{ s.full_name or s.username }} (@{{ s.username }}) {% if s.current_class %}[{{ s.current_class }}]{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label">Target Class Section *</label>
+                    <select name="class_id" class="form-control" required>
+                        <option value="">-- Choose Class --</option>
+                        {% for cl in classes %}
+                            <option value="{{ cl.id }}">{{ cl.name }} (Section {{ cl.section }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label class="form-label">Candidate Roll Number</label>
+                    <input type="text" name="roll_number" class="form-control" placeholder="e.g. 2410302039">
+                </div>
+
+                <button type="submit" class="btn btn-secondary" style="width: 100%;">
+                    Enroll Candidate &rsaquo;
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

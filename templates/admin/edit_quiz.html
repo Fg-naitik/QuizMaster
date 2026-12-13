@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Quiz #{{ quiz['id'] }} | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <a href="{{ url_for('admin.manage_quizzes') }}" style="color: inherit;">&larr; Quizzes</a> / Curriculum Authoring
+        </div>
+        <h1>Edit Quiz #{{ quiz['id'] }}</h1>
+        <p>Modify quiz properties, duration, and publication settings.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('admin.manage_questions', quiz_id=quiz['id']) }}" class="btn btn-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" /></svg>
+            Manage Questions
+        </a>
+    </div>
+</div>
+
+<div class="form-card">
+    <form method="POST" action="{{ url_for('admin.edit_quiz', quiz_id=quiz['id']) }}" class="prevent-double-submit">
+        <div class="form-group">
+            <label for="title">Quiz Title *</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                class="form-control"
+                value="{{ quiz['title'] }}"
+                maxlength="150"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="description">Quiz Description</label>
+            <textarea
+                id="description"
+                name="description"
+                class="form-control"
+                rows="4"
+            >{{ quiz['description'] or '' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="duration">Allotted Duration (Minutes) *</label>
+                <input
+                    type="number"
+                    id="duration"
+                    name="duration"
+                    class="form-control"
+                    min="1"
+                    max="300"
+                    value="{{ quiz['duration'] }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group" style="display: flex; flex-direction: column; justify-content: center;">
+                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 14px; user-select: none;">
+                    <input
+                        type="checkbox"
+                        name="is_published"
+                        value="1"
+                        {% if quiz['is_published'] %}checked{% endif %}
+                        style="width: 18px; height: 18px; accent-color: var(--primary);"
+                    >
+                    <span><strong>Published</strong> (Visible to students)</span>
+                </label>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+            <a href="{{ url_for('admin.manage_quizzes') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

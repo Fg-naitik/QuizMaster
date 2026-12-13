@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Question #{{ question['id'] }} | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <a href="{{ url_for('admin.manage_questions', quiz_id=quiz['id']) }}" style="color: inherit;">&larr; Questions List</a> / Edit Question
+        </div>
+        <h1>Edit Question in "{{ quiz['title'] }}"</h1>
+        <p>Modify question prompt, options, correct answer key, or pedagogical explanation.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form method="POST" action="{{ url_for('admin.edit_question_view', question_id=question['id']) }}" class="prevent-double-submit">
+        <div class="form-group">
+            <label for="question">Question Text *</label>
+            <textarea
+                id="question"
+                name="question"
+                class="form-control"
+                rows="3"
+                required
+            >{{ question['question'] }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="option_a">Option A *</label>
+            <input
+                type="text"
+                id="option_a"
+                name="option_a"
+                class="form-control"
+                value="{{ question['option_a'] }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="option_b">Option B *</label>
+            <input
+                type="text"
+                id="option_b"
+                name="option_b"
+                class="form-control"
+                value="{{ question['option_b'] }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="option_c">Option C *</label>
+            <input
+                type="text"
+                id="option_c"
+                name="option_c"
+                class="form-control"
+                value="{{ question['option_c'] }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="option_d">Option D *</label>
+            <input
+                type="text"
+                id="option_d"
+                name="option_d"
+                class="form-control"
+                value="{{ question['option_d'] }}"
+                required
+            >
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="correct_answer">Correct Answer Key *</label>
+                <select id="correct_answer" name="correct_answer" class="form-control" required>
+                    <option value="A" {% if question['correct_answer'] == 'A' %}selected{% endif %}>Option A</option>
+                    <option value="B" {% if question['correct_answer'] == 'B' %}selected{% endif %}>Option B</option>
+                    <option value="C" {% if question['correct_answer'] == 'C' %}selected{% endif %}>Option C</option>
+                    <option value="D" {% if question['correct_answer'] == 'D' %}selected{% endif %}>Option D</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="explanation">Pedagogical Explanation</label>
+            <textarea
+                id="explanation"
+                name="explanation"
+                class="form-control"
+                rows="3"
+            >{{ question['explanation'] or '' }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary">
+                Save Question Changes
+            </button>
+            <a href="{{ url_for('admin.manage_questions', quiz_id=quiz['id']) }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Add Question | {{ quiz['title'] }} | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <a href="{{ url_for('admin.manage_questions', quiz_id=quiz['id']) }}" style="color: inherit;">&larr; Questions List</a> / Add Question
+        </div>
+        <h1>Add Question to "{{ quiz['title'] }}"</h1>
+        <p>Compose a multiple-choice question with 4 options and the verified correct answer key.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form method="POST" action="{{ url_for('admin.add_question_view', quiz_id=quiz['id']) }}" class="prevent-double-submit">
+        <div class="form-group">
+            <label for="question">Question Text *</label>
+            <textarea
+                id="question"
+                name="question"
+                class="form-control"
+                rows="3"
+                placeholder="Enter the full question prompt..."
+                required
+                autofocus
+            >{{ question or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="option_a">Option A *</label>
+            <input
+                type="text"
+                id="option_a"
+                name="option_a"
+                class="form-control"
+                placeholder="Content for Option A"
+                value="{{ option_a or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="option_b">Option B *</label>
+            <input
+                type="text"
+                id="option_b"
+                name="option_b"
+                class="form-control"
+                placeholder="Content for Option B"
+                value="{{ option_b or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="option_c">Option C *</label>
+            <input
+                type="text"
+                id="option_c"
+                name="option_c"
+                class="form-control"
+                placeholder="Content for Option C"
+                value="{{ option_c or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="option_d">Option D *</label>
+            <input
+                type="text"
+                id="option_d"
+                name="option_d"
+                class="form-control"
+                placeholder="Content for Option D"
+                value="{{ option_d or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="correct_answer">Correct Answer Key *</label>
+                <select id="correct_answer" name="correct_answer" class="form-control" required>
+                    <option value="" disabled {% if not correct_answer %}selected{% endif %}>Select verified correct option</option>
+                    <option value="A" {% if correct_answer == 'A' %}selected{% endif %}>Option A</option>
+                    <option value="B" {% if correct_answer == 'B' %}selected{% endif %}>Option B</option>
+                    <option value="C" {% if correct_answer == 'C' %}selected{% endif %}>Option C</option>
+                    <option value="D" {% if correct_answer == 'D' %}selected{% endif %}>Option D</option>
+                </select>
+                <div class="form-hint">Evaluated server-side during automatic grading.</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="explanation">Pedagogical Explanation</label>
+            <textarea
+                id="explanation"
+                name="explanation"
+                class="form-control"
+                rows="3"
+                placeholder="Explain why this answer is correct (displayed to students upon submission review)..."
+            >{{ explanation or '' }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+            <button type="submit" name="action" value="save" class="btn btn-primary">
+                Save Question
+            </button>
+            <button type="submit" name="action" value="save_and_add_another" class="btn btn-secondary">
+                Save &amp; Add Another
+            </button>
+            <a href="{{ url_for('admin.manage_questions', quiz_id=quiz['id']) }}" class="btn btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
