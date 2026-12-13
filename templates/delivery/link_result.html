@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Submission Recorded — {{ attempt['quiz_title'] }}{% endblock %}
+
+{% block content %}
+<div class="score-banner">
+    <div style="text-transform: uppercase; letter-spacing: 1.5px; font-size: 12px; font-weight: 800;">Examination Summary</div>
+    <h1>{{ attempt['quiz_title'] }}</h1>
+
+    {% if attempt['results_published'] == 0 %}
+        <div style="margin: 16px auto; max-width: 500px;">
+            <h3>Submission Recorded</h3>
+            <p>Results are currently withheld pending instructor release.</p>
+        </div>
+    {% elif attempt['needs_manual_evaluation'] %}
+        <div style="margin: 16px auto; max-width: 500px;">
+            <h3>Awaiting Manual Evaluation</h3>
+            <p>Provisional score: <strong>{{ attempt['score'] }}</strong> / {{ attempt['max_marks'] or attempt['total_questions'] }}</p>
+        </div>
+    {% else %}
+        <div class="score-big">{{ attempt['percentage'] }}%</div>
+        <div style="font-size: 18px;">
+            Score: <strong>{{ attempt['score'] }}</strong> / {{ attempt['max_marks'] or attempt['total_questions'] }}
+        </div>
+        {% if attempt.get('certificate_code') %}
+            <div style="margin-top: 14px;">
+                <a href="{{ url_for('delivery.verify_certificate', cert_code=attempt['certificate_code']) }}" class="btn btn-secondary btn-sm">
+                    Verify Earned Certificate ({{ attempt['certificate_code'] }})
+                </a>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

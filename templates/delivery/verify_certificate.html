@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Certificate | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow">Credential Verification</div>
+        <h1>Verify Examination Certificate</h1>
+        <p>Enter a unique QuizMaster Certificate ID (e.g. <code>QM-2026-XXXXXXXX</code>) to verify authenticity.</p>
+    </div>
+</div>
+
+<div class="card" style="max-width: 680px; margin: 0 auto; padding: 28px;">
+    <form method="GET" action="{{ url_for('delivery.verify_certificate') }}" style="display: flex; gap: 10px; margin-bottom: 24px;">
+        <input type="text" name="code" class="form-control" placeholder="Enter Certificate ID (e.g. QM-2026-...)" value="{{ code or '' }}" required>
+        <button type="submit" class="btn btn-primary">Verify</button>
+    </form>
+
+    {% if code %}
+        {% if cert and not cert.revoked %}
+            <div style="padding: 22px; border-radius: var(--radius-sm); background: var(--success-bg); border: 1.5px solid var(--success); color: var(--success-text);">
+                <div style="font-weight: 800; font-size: 1.15rem; margin-bottom: 8px;">Verified Authentic Credential</div>
+                <div><strong>Recipient:</strong> {{ cert.recipient_name }}</div>
+                <div><strong>Institution:</strong> {{ cert.college_name }} ({{ cert.college_code }})</div>
+                <div><strong>Examination:</strong> {{ cert.quiz_title }}</div>
+                <div><strong>Score Achieved:</strong> {{ cert.score }} / {{ cert.max_marks }} ({{ cert.percentage }}%)</div>
+                <div><strong>Issued Date:</strong> {{ cert.issued_at }}</div>
+                <div><strong>Certificate ID:</strong> <code>{{ cert.certificate_code }}</code></div>
+            </div>
+        {% else %}
+            <div style="padding: 20px; border-radius: var(--radius-sm); background: var(--danger-bg); border: 1.5px solid var(--danger); color: var(--danger-text);">
+                <strong>Verification Failed:</strong> No valid certificate found matching code <code>{{ code }}</code>.
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

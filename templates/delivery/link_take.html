@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ attempt['quiz_title'] }} | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="exam-layout">
+    <div class="exam-main">
+        <div class="card" style="padding: 20px 26px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+            <h1 style="font-size: 21px; margin: 0;">{{ attempt['quiz_title'] }}</h1>
+            <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                Candidate: <strong>{{ attempt['guest_name'] or attempt['full_name'] or attempt['username'] }}</strong> &bull; Duration: {{ duration_minutes }} mins
+            </div>
+        </div>
+
+        <form id="quizForm"
+              method="POST"
+              action="{{ url_for('delivery.link_submit', token=token, attempt_id=attempt['id'], embed=1 if is_embed else 0) }}"
+              enctype="multipart/form-data"
+              data-attempt-id="{{ attempt['id'] }}">
+            <input type="hidden" name="is_timeout" id="isTimeoutInput" value="0">
+
+            {% for q in questions %}
+                {% set qt = (q['question_type'] or 'mcq') %}
+                <section class="question-card" id="q-{{ q['id'] }}">
+                    <div class="question-header">
+                        <span class="question-number">Question {{ loop.index }} of {{ questions|length }}</span>
+                        <span style="font-size: 12px; font-weight: 700;">{{ q['marks'] or 1.0 }} Marks</span>
+                    </div>
+                    <div class="question-text">{{ q['question'] }}</div>
+
+                    {% if qt == 'descriptive' %}
+                        <textarea name="question_{{ q['id'] }}" class="form-control trackable-input" rows="4" data-question-id="{{ q['id'] }}"></textarea>
+                    {% elif qt == 'short_answer' %}
+                        <input type="text" name="question_{{ q['id'] }}" class="form-control trackable-input" data-question-id="{{ q['id'] }}">
+                    {% elif qt == 'fill_blank' %}
+                        {% for b_idx in range(q.get('blank_count', 1)) %}
+                            <input type="text" name="question_{{ q['id'] }}_blank_{{ b_idx }}" class="form-control trackable-input" placeholder="Blank {{ b_idx + 1 }}" style="margin-bottom: 8px;" data-question-id="{{ q['id'] }}">
+                        {% endfor %}
+                    {% elif qt == 'matching' %}
+                        {% for left_item in q.get('matching_lefts', []) %}
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
+                            <strong>{{ left_item }}</strong>
+                            <select name="question_{{ q['id'] }}_match_{{ loop.index0 }}" class="form-control trackable-input" data-question-id="{{ q['id'] }}">
+                                <option value="">-- Match --</option>
+                                {% for ro in q.get('matching_rights', []) %}
+                                    <option value="{{ ro }}">{{ ro }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endfor %}
+                    {% elif qt == 'file_upload' %}
+                        <input type="file" name="file_question_{{ q['id'] }}" class="form-control trackable-input" data-question-id="{{ q['id'] }}">
+                    {% elif qt == 'multiple_answer' %}
+                        <div class="options-list">
+                            {% for opt_key, opt_text in q.get('ordered_options', []) %}
+                            <label class="option-item">
+                                <input type="checkbox" name="question_multi_{{ q['id'] }}" value="{{ opt_key }}" class="trackable-input" data-question-id="{{ q['id'] }}">
+                                <span>{{ opt_text }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    {% elif qt == 'true_false' %}
+                        <div class="options-list">
+                            <label class="option-item"><input type="radio" name="question_{{ q['id'] }}" value="A" data-question-id="{{ q['id'] }}"> <span>True</span></label>
+                            <label class="option-item"><input type="radio" name="question_{{ q['id'] }}" value="B" data-question-id="{{ q['id'] }}"> <span>False</span></label>
+                        </div>
+                    {% else %}
+                        <div class="options-list">
+                            {% for opt_key, opt_text in q.get('ordered_options', []) %}
+                            <label class="option-item">
+                                <input type="radio" name="question_{{ q['id'] }}" value="{{ opt_key }}" data-question-id="{{ q['id'] }}">
+                                <span>{{ opt_text }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </section>
+            {% endfor %}
+
+            <div class="card" style="padding: 24px; text-align: center;">
+                <button type="submit" id="submitQuizBtn" class="btn btn-success btn-lg">Submit Examination</button>
+            </div>
+        </form>
+    </div>
+
+    <aside class="exam-sidebar">
+        <div class="timer-box">
+            <div class="timer-label">Time Remaining</div>
+            <div id="timerDisplay" class="timer-display" data-remaining-seconds="{{ remaining_seconds }}">--:--</div>
+        </div>
+        <div class="card">
+            <div style="font-size: 13px;">Answered: <strong id="answeredCount">0</strong> / <strong id="totalQuestions">{{ questions|length }}</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 0%;"></div></div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

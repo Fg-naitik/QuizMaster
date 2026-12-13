@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} — Examination Entry{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 640px; margin: 24px auto; padding: 32px;">
+    <div style="font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">
+        {{ quiz.college_name or 'QuizMaster Examination' }}
+    </div>
+    <h1 style="margin: 6px 0 8px 0;">{{ quiz.title }}</h1>
+    <p style="color: var(--text-muted); margin-bottom: 18px;">{{ quiz.description or 'Timed online assessment.' }}</p>
+
+    <div style="display: flex; gap: 16px; margin-bottom: 20px; font-size: 13.5px; color: var(--text-muted);">
+        <span>Duration: <strong>{{ quiz.duration }} mins</strong></span>
+        <span>Questions: <strong>{{ quiz.question_count }}</strong></span>
+        <span>Pass Threshold: <strong>{{ quiz.passing_marks }}%</strong></span>
+    </div>
+
+    {% if error %}
+        <div class="alert error" style="margin-bottom: 16px;">{{ error }}</div>
+    {% endif %}
+
+    {% if quiz.instructions %}
+        <div style="background: var(--bg-surface); padding: 14px; border-radius: 6px; margin-bottom: 20px; font-size: 13px;">
+            <strong>Instructions:</strong> {{ quiz.instructions }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% if not current_user.id %}
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label class="form-label">Your Full Name *</label>
+                <input type="text" name="guest_name" class="form-control" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label class="form-label">Email Address (Optional)</label>
+                <input type="email" name="guest_email" class="form-control" placeholder="you@example.com">
+            </div>
+        {% else %}
+            <div style="margin-bottom: 14px; font-size: 13.5px;">
+                Signed in as: <strong>{{ current_user.full_name or current_user.username }}</strong>
+            </div>
+        {% endif %}
+
+        {% if quiz.access_password %}
+            <div class="form-group" style="margin-bottom: 18px;">
+                <label class="form-label">Examination Access Password *</label>
+                <input type="password" name="access_password" class="form-control" placeholder="Enter instructor password" required>
+            </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Start Examination &rarr;</button>
+    </form>
+</div>
+{% endblock %}
