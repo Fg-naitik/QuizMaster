@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}My Certificates | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow">Academic Credentials</div>
+        <h1>Earned Certificates</h1>
+        <p>Verified completion certificates issued automatically upon passing published examinations.</p>
+    </div>
+    <a href="{{ url_for('student.quizzes') }}" class="btn btn-primary">Explore More Quizzes</a>
+</div>
+
+{% if certificates %}
+<div class="quiz-grid">
+    {% for c in certificates %}
+    <article class="quiz-card">
+        <div>
+            <span class="badge badge-success" style="margin-bottom: 10px;">Verified Credential</span>
+            <h3 style="margin-bottom: 6px;">{{ c.quiz_title }}</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                {{ c.college_name }} &bull; Score: <strong>{{ c.percentage }}%</strong> ({{ c.score }}/{{ c.max_marks }})
+            </p>
+            <div style="font-family: var(--font-mono); font-size: 12px; color: var(--primary); margin-bottom: 14px;">
+                ID: {{ c.certificate_code }}
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <a href="{{ url_for('student.view_certificate', cert_code=c.certificate_code) }}" class="btn btn-primary btn-sm" style="flex: 1; text-align: center;">View &amp; Print</a>
+            <a href="{{ url_for('delivery.verify_certificate', cert_code=c.certificate_code) }}" class="btn btn-secondary btn-sm">Verify</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>No Certificates Earned Yet</h3>
+    <p>Pass any published examination at or above its passing threshold to unlock an official verified certificate.</p>
+    <a href="{{ url_for('student.quizzes') }}" class="btn btn-primary">Browse Available Quizzes</a>
+</div>
+{% endif %}
+{% endblock %}

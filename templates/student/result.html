@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Results: {{ attempt['quiz_title'] }} | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="score-banner">
+    <div style="text-transform: uppercase; letter-spacing: 1.5px; font-size: 12.5px; font-weight: 800; opacity: 0.9;">
+        Assessment Results
+    </div>
+    <h1>{{ attempt['quiz_title'] }}</h1>
+
+    {% if attempt['results_published'] == 0 %}
+        <div style="background: rgba(255, 255, 255, 0.15); padding: 16px; border-radius: var(--radius-sm); margin: 16px auto; max-width: 560px;">
+            <div style="font-size: 1.2rem; font-weight: 800;">Results Pending Publication</div>
+            <div style="font-size: 13px; opacity: 0.95; margin-top: 4px;">Your submission has been safely recorded. Scores and review details will become visible once released by your instructor.</div>
+        </div>
+    {% elif attempt['needs_manual_evaluation'] %}
+        <div style="background: rgba(255, 255, 255, 0.15); padding: 16px; border-radius: var(--radius-sm); margin: 16px auto; max-width: 560px;">
+            <div style="font-size: 1.2rem; font-weight: 800;">Instructor Evaluation in Progress</div>
+            <div style="font-size: 13px; opacity: 0.95; margin-top: 4px;">Provisional auto-graded score: <strong>{{ attempt['score'] }}</strong> / {{ attempt['max_marks'] or attempt['total_questions'] }}. Written/uploaded answers await faculty review.</div>
+        </div>
+    {% else %}
+        <div class="score-big">{{ attempt['percentage'] }}%</div>
+        <div style="font-size: 18px; font-weight: 600;">
+            Score: <strong>{{ attempt['score'] }}</strong> / {{ attempt['max_marks'] or attempt['total_questions'] }}
+            &bull; Grade: <span class="badge {{ grade_badge }}">{{ grade }}</span>
+        </div>
+
+        {% if attempt.get('certificate_code') %}
+            <div style="margin-top: 14px;">
+                <a href="{{ url_for('student.view_certificate', cert_code=attempt['certificate_code']) }}" class="btn btn-secondary btn-sm">
+                    View &amp; Print Official Certificate ({{ attempt['certificate_code'] }})
+                </a>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <div class="latency-pill">
+        Server Latency: <strong>{{ attempt['submission_latency_ms'] }} ms</strong> &bull; Duration: <strong>{{ attempt['duration_taken_seconds'] }}s</strong>
+    </div>
+
+    {% if attempt['results_published'] != 0 %}
+    <div class="score-stats-row">
+        <div class="score-stat-item">
+            <div class="score-stat-num" style="color: #6ee7b7;">{{ correct_count }}</div>
+            <div class="score-stat-lbl">Correct</div>
+        </div>
+        <div class="score-stat-item">
+            <div class="score-stat-num" style="color: #fca5a5;">{{ incorrect_count }}</div>
+            <div class="score-stat-lbl">Incorrect / Partial</div>
+        </div>
+        <div class="score-stat-item">
+            <div class="score-stat-num" style="color: #fde047;">{{ unanswered_count }}</div>
+            <div class="score-stat-lbl">Unanswered</div>
+        </div>
+        <div class="score-stat-item">
+            <div class="score-stat-num">{{ attempt['total_questions'] }}</div>
+            <div class="score-stat-lbl">Total Questions</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if attempt.get('teacher_feedback') and attempt['results_published'] != 0 %}
+<div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--primary); background: var(--bg-surface); padding: 18px 24px;">
+    <h3 style="font-size: 1.05rem; margin: 0 0 6px 0; color: var(--primary);">Faculty Feedback</h3>
+    <p style="margin: 0; font-size: 0.95rem; color: var(--text-main); line-height: 1.5;">{{ attempt['teacher_feedback'] }}</p>
+</div>
+{% endif %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+    <div>
+        <h2 style="font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">Detailed Answer Review</h2>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 2px;">Review your recorded responses below.</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <a href="{{ url_for('student.history') }}" class="btn btn-secondary btn-sm">Attempt History</a>
+        <a href="{{ url_for('student.quizzes') }}" class="btn btn-primary btn-sm">Take More Quizzes</a>
+    </div>
+</div>
+
+{% if attempt['results_published'] == 0 %}
+    <div class="card" style="padding: 36px; text-align: center;">
+        <h3>Submission Recorded</h3>
+        <p style="color: var(--text-muted);">Detailed question reviews are locked until your instructor releases results.</p>
+    </div>
+{% else %}
+    {% for item in review %}
+        {% set qt = (item.get('question_type') or 'mcq') %}
+        <article class="review-card {% if item['is_correct'] %}correct{% elif item['selected_answer'] or item['descriptive_answer'] or item['uploaded_file_name'] %}incorrect{% else %}unanswered{% endif %}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <span style="font-size: 12.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">
+                    Question {{ loop.index }} &bull; {{ qt|upper }} ({{ item['marks'] or 1.0 }} Marks)
+                </span>
+                <div>
+                    {% if item['is_correct'] %}
+                        <span class="badge badge-success">Correct (+{{ item['awarded_marks'] }})</span>
+                    {% elif item['awarded_marks'] and item['awarded_marks'] > 0 %}
+                        <span class="badge badge-warning">Partial Credit (+{{ item['awarded_marks'] }})</span>
+                    {% else %}
+                        <span class="badge badge-secondary">Awarded: {{ item['awarded_marks'] or 0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h3 style="font-size: 16.5px; font-weight: 600; margin-bottom: 16px; color: var(--text-main);">
+                {{ item['question'] }}
+            </h3>
+
+            {% if qt in ('descriptive', 'short_answer', 'fill_blank') %}
+                <div style="padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg-surface); margin-bottom: 12px;">
+                    <strong>Your Answer:</strong> {{ item['descriptive_answer'] or item['selected_answer'] or 'Left Blank' }}
+                </div>
+            {% elif qt == 'file_upload' %}
+                <div style="padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg-surface); margin-bottom: 12px;">
+                    <strong>Uploaded File:</strong> {{ item['uploaded_file_name'] or 'No file submitted' }}
+                </div>
+            {% elif qt == 'true_false' %}
+                <div style="margin-bottom: 12px; font-size: 14px;">
+                    Your Choice: <strong>{{ 'True' if item['selected_answer'] == 'A' else ('False' if item['selected_answer'] == 'B' else 'Blank') }}</strong>
+                </div>
+            {% elif qt == 'matching' %}
+                <div style="padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg-surface); margin-bottom: 12px;">
+                    <strong>Your Matches:</strong> {{ item['response_json'] or 'None' }}
+                </div>
+            {% else %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 14px; margin-bottom: 14px;">
+                    {% for key, opt in [('A', item['option_a']), ('B', item['option_b']), ('C', item['option_c']), ('D', item['option_d'])] %}
+                        {% if opt %}
+                        <div style="padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color); {% if attempt['show_correct_answers'] and key in (item['correct_answer'] or '') %}background: var(--success-bg); border-color: var(--success);{% endif %}">
+                            <strong>{{ key }}:</strong> {{ opt }}
+                            {% if attempt['show_correct_answers'] and key in (item['correct_answer'] or '') %}
+                                <span style="color: var(--success); font-weight: 700;"> (Correct)</span>
+                            {% endif %}
+                            {% if item['selected_answer'] and key in item['selected_answer'] %}
+                                <span style="font-weight: 700;"> (Selected)</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if attempt['show_correct_answers'] %}
+                <div style="font-size: 13px; color: var(--text-muted);">
+                    <span>Correct Answer Key: <strong style="color: var(--success);">{{ item['correct_answer'] }}</strong></span>
+                </div>
+            {% endif %}
+
+            {% if item.get('feedback') %}
+                <div style="margin-top: 10px; font-size: 13px; color: var(--primary);">
+                    <strong>Instructor Feedback:</strong> {{ item['feedback'] }}
+                </div>
+            {% endif %}
+
+            {% if attempt['show_correct_answers'] and item['explanation'] %}
+                <div class="explanation-box">
+                    <strong style="color: var(--primary);">Pedagogical Explanation:</strong>
+                    <p style="margin-top: 4px; color: var(--text-main);">{{ item['explanation'] }}</p>
+                </div>
+            {% endif %}
+        </article>
+    {% endfor %}
+{% endif %}
+{% endblock %}

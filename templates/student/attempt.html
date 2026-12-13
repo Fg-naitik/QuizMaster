@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Taking Quiz: {{ attempt['quiz_title'] }} | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="exam-layout">
+    <!-- Main Questions Column -->
+    <div class="exam-main">
+        <div class="card exam-header" style="padding: 20px 26px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <div class="page-eyebrow">Active Examination</div>
+                    <h1 class="exam-title" style="margin: 0;">Taking Quiz: {{ attempt['quiz_title'] }}</h1>
+                </div>
+                <div class="exam-meta" style="background: var(--bg-surface); padding: 6px 14px; border-radius: var(--radius-full); border: 1px solid var(--border-color);">
+                    Duration: <strong>{{ duration_minutes }} mins</strong>
+                </div>
+            </div>
+            {% if attempt.get('instructions') %}
+                <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color); font-size: 13px; color: var(--text-muted);">
+                    <strong>Instructions:</strong> {{ attempt['instructions'] }}
+                </div>
+            {% endif %}
+            <div id="tabWarningBanner" style="display: none; margin-top: 10px; padding: 10px 14px; border-radius: 6px; background: var(--warning-bg); color: var(--warning-text); font-size: 13px; font-weight: 600;">
+                Warning: Tab switch or window focus change detected and logged for integrity review.
+            </div>
+        </div>
+
+        <form id="quizForm"
+              method="POST"
+              action="{{ url_for('student.submit_quiz', attempt_id=attempt['id']) }}"
+              enctype="multipart/form-data"
+              data-attempt-id="{{ attempt['id'] }}"
+              data-autosave-url="{{ url_for('student.autosave_attempt', attempt_id=attempt['id']) }}"
+              data-log-url="{{ url_for('student.log_attempt_event', attempt_id=attempt['id']) }}"
+              data-tab-warning="{{ 1 if attempt.get('tab_switch_warning', 1) else 0 }}">
+            <input type="hidden" name="is_timeout" id="isTimeoutInput" value="0">
+
+            {% for q in questions %}
+                {% set qt = (q['question_type'] or 'mcq') %}
+                <section class="question-card exam-question-card" id="q-{{ q['id'] }}" data-q-index="{{ loop.index0 }}" data-question-id="{{ q['id'] }}">
+                    <div class="question-header" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                        <span class="question-number">Question {{ loop.index }} of {{ questions|length }}</span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            {% if attempt.get('allow_bookmark', 1) %}
+                            <button type="button"
+                                    class="btn btn-sm btn-secondary bookmark-btn {% if q['id'] in (bookmarks or []) %}bookmarked{% endif %}"
+                                    data-question-id="{{ q['id'] }}"
+                                    onclick="toggleQuestionBookmark({{ q['id'] }}, this)">
+                                {% if q['id'] in (bookmarks or []) %}Bookmarked{% else %}Bookmark{% endif %}
+                            </button>
+                            {% endif %}
+                            <span class="marks-chip" style="padding: 2px 10px; border-radius: var(--radius-full);">
+                                {{ q['marks'] or 1.0 }} Mark{% if (q['marks'] or 1.0) != 1.0 %}s{% endif %}
+                                {% if q['negative_marks'] and q['negative_marks'] > 0 %}
+                                    &bull; -{{ q['negative_marks'] }} Penalty
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="question-text">{{ q['question'] }}</div>
+
+                    {% if q.get('media_path') %}
+                        <div style="margin: 12px 0;">
+                            <img src="{{ url_for('static', filename=q['media_path']) }}" alt="Question figure" style="max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        </div>
+                    {% endif %}
+
+                    {% if q.get('embed_url') %}
+                        <div style="margin: 12px 0;">
+                            <iframe width="100%" height="280" src="{{ q['embed_url'] }}" frameborder="0" allowfullscreen style="border-radius: 8px; max-width: 560px;"></iframe>
+                        </div>
+                    {% endif %}
+
+                    {% if qt == 'descriptive' %}
+                        <div style="margin-top: 14px;">
+                            <label class="form-label" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Your Essay / Descriptive Response:</label>
+                            <textarea name="question_{{ q['id'] }}" class="form-control trackable-input" rows="5"
+                                      placeholder="Write your detailed response here..."
+                                      data-question-id="{{ q['id'] }}">{{ draft_answers.get(q['id']|string, '') }}</textarea>
+                        </div>
+
+                    {% elif qt == 'short_answer' %}
+                        <div style="margin-top: 14px;">
+                            <label class="form-label" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Your Short Answer:</label>
+                            <input type="text" name="question_{{ q['id'] }}" class="form-control trackable-input"
+                                   placeholder="Enter your concise answer..."
+                                   value="{{ draft_answers.get(q['id']|string, '') }}"
+                                   data-question-id="{{ q['id'] }}">
+                        </div>
+
+                    {% elif qt == 'fill_blank' %}
+                        <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+                            {% for b_idx in range(q.get('blank_count', 1)) %}
+                            <div>
+                                <label class="form-label" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Blank #{{ b_idx + 1 }}</label>
+                                <input type="text" name="question_{{ q['id'] }}_blank_{{ b_idx }}" class="form-control trackable-input"
+                                       placeholder="Enter word or phrase for Blank {{ b_idx + 1 }}..."
+                                       data-question-id="{{ q['id'] }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    {% elif qt == 'matching' %}
+                        <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Match each item on the left with the corresponding answer on the right:</div>
+                            {% for left_item in q.get('matching_lefts', []) %}
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; padding: 10px; background: var(--bg-surface); border-radius: 6px;">
+                                <div style="font-weight: 600;">{{ loop.index }}. {{ left_item }}</div>
+                                <select name="question_{{ q['id'] }}_match_{{ loop.index0 }}" class="form-control trackable-input" data-question-id="{{ q['id'] }}">
+                                    <option value="">-- Select Match --</option>
+                                    {% for right_opt in q.get('matching_rights', []) %}
+                                        <option value="{{ right_opt }}">{{ right_opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    {% elif qt == 'file_upload' %}
+                        <div style="margin-top: 14px; padding: 16px; border: 1.5px dashed var(--border-color); border-radius: 8px; background: var(--bg-surface);">
+                            <label class="form-label" style="font-size: 13px; font-weight: 700;">Upload Response File (PDF, Doc, Image, ZIP, CSV, PY — Max 10 MB):</label>
+                            <input type="file" name="file_question_{{ q['id'] }}" class="form-control trackable-input" data-question-id="{{ q['id'] }}">
+                        </div>
+
+                    {% elif qt == 'multiple_answer' %}
+                        <div style="font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 8px;">Select all options that apply:</div>
+                        <div class="options-list">
+                            {% for opt_key, opt_text in q.get('ordered_options', []) %}
+                            <label class="option-item" for="q{{ q['id'] }}_{{ opt_key }}">
+                                <input type="checkbox"
+                                       id="q{{ q['id'] }}_{{ opt_key }}"
+                                       name="question_multi_{{ q['id'] }}"
+                                       value="{{ opt_key }}"
+                                       class="trackable-input"
+                                       data-question-id="{{ q['id'] }}">
+                                <span>{{ opt_text }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+
+                    {% elif qt == 'true_false' %}
+                        <div class="options-list">
+                            <label class="option-item" for="q{{ q['id'] }}_a">
+                                <input type="radio" id="q{{ q['id'] }}_a" name="question_{{ q['id'] }}" value="A" data-question-id="{{ q['id'] }}">
+                                <span class="option-letter">A.</span>
+                                <span><strong>True</strong></span>
+                            </label>
+                            <label class="option-item" for="q{{ q['id'] }}_b">
+                                <input type="radio" id="q{{ q['id'] }}_b" name="question_{{ q['id'] }}" value="B" data-question-id="{{ q['id'] }}">
+                                <span class="option-letter">B.</span>
+                                <span><strong>False</strong></span>
+                            </label>
+                        </div>
+
+                    {% else %}
+                        <div class="options-list">
+                            {% for opt_key, opt_text in q.get('ordered_options', []) %}
+                            <label class="option-item" for="q{{ q['id'] }}_{{ opt_key|lower }}">
+                                <input type="radio"
+                                       id="q{{ q['id'] }}_{{ opt_key|lower }}"
+                                       name="question_{{ q['id'] }}"
+                                       value="{{ opt_key }}"
+                                       data-question-id="{{ q['id'] }}">
+                                {% if attempt.get('randomize_answers') %}
+                                    <span class="option-letter">{{ loop.index }}.</span>
+                                {% else %}
+                                    <span class="option-letter">{{ opt_key }}.</span>
+                                {% endif %}
+                                <span>{{ opt_text }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Previous / Next Navigation Controls -->
+                    <div class="question-nav-actions" style="display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="jumpToQuestionIndex({{ loop.index0 - 1 }})" {% if loop.first %}disabled{% endif %}>
+                            &lsaquo; Previous
+                        </button>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="jumpToQuestionIndex({{ loop.index0 + 1 }})" {% if loop.last %}disabled{% endif %}>
+                            Next &rsaquo;
+                        </button>
+                    </div>
+                </section>
+            {% endfor %}
+
+            <div class="card exam-submit-panel" style="padding: 28px; text-align: center;">
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 18px;">
+                    Review your responses above before finalizing. Draft answers are backed up locally and on the server.
+                </p>
+                <button type="submit" id="submitQuizBtn" class="btn btn-success btn-lg">
+                    Finish &amp; Submit Quiz
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Right Sticky Exam Sidebar -->
+    <aside class="exam-sidebar">
+        <div class="timer-box">
+            <div class="timer-label">Time Remaining</div>
+            <div id="timerDisplay" class="timer-display" data-remaining-seconds="{{ remaining_seconds }}">--:--</div>
+            <div id="autosaveStatus" style="font-size: 11.5px; color: var(--text-muted);">Server Synchronized</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" style="margin-bottom: 14px; padding-bottom: 10px;">
+                <h3 class="card-title" style="font-size: 15px;">Progress Tracker</h3>
+            </div>
+
+            <div style="font-size: 13.5px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+                <span>Answered:</span>
+                <span><strong id="answeredCount" style="color: var(--primary);">0</strong> of <strong id="totalQuestions">{{ questions|length }}</strong></span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+
+            <div class="question-nav-grid">
+                {% for q in questions %}
+                    <a href="#q-{{ q['id'] }}" id="nav-dot-{{ q['id'] }}"
+                       class="nav-dot {% if q['id'] in (bookmarks or []) %}bookmarked{% endif %}"
+                       title="Jump to Question {{ loop.index }}">
+                        {{ loop.index }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

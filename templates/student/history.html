@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}My Attempt History | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-title-group">
+        <div class="page-eyebrow">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+            Academic Records
+        </div>
+        <h1>My Quiz Attempt History</h1>
+        <p>Review all your previously submitted assessments, scores, and measured submission latencies.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('student.quizzes') }}" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            Take Another Quiz
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    {% if attempts %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Attempt #</th>
+                        <th>Quiz Title</th>
+                        <th>Status</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Submission Latency</th>
+                        <th>Submitted At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in attempts %}
+                        <tr>
+                            <td><span style="font-family: var(--font-mono); font-weight: 600;">#{{ a['id'] }}</span></td>
+                            <td><strong>{{ a['quiz_title'] }}</strong></td>
+                            <td>
+                                {% if a['status'] == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif a['status'] == 'timed_out' %}
+                                    <span class="badge badge-warning">Timed Out</span>
+                                {% else %}
+                                    <span class="badge badge-primary">In Progress</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ a['score'] }} / {{ a['total_questions'] }}</td>
+                            <td>
+                                <strong style="font-size: 14px;">{{ a['percentage'] }}%</strong>
+                            </td>
+                            <td>
+                                <span style="font-family: var(--font-mono); font-size: 13px; background: var(--bg-surface); padding: 2px 8px; border-radius: var(--radius-full); border: 1px solid var(--border-color);">
+                                    ⚡ {{ a['submission_latency_ms'] }} ms
+                                </span>
+                            </td>
+                            <td style="font-size: 13px; color: var(--text-muted);">{{ a['submitted_at'] or a['started_at'] }}</td>
+                            <td>
+                                {% if a['status'] in ('completed', 'timed_out') %}
+                                    <a href="{{ url_for('student.result', attempt_id=a['id']) }}" class="btn btn-outline-primary btn-sm">
+                                        View Result &rarr;
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('student.take_quiz', attempt_id=a['id']) }}" class="btn btn-primary btn-sm">
+                                        Resume Quiz
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+            </div>
+            <h3>No attempt history found</h3>
+            <p>You have not completed any quizzes yet. Get started by taking an active quiz from the catalog.</p>
+            <a href="{{ url_for('student.quizzes') }}" class="btn btn-primary">Browse Quizzes &rarr;</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
