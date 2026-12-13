@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Question Banks — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>Question Banks</span>
+        </div>
+        <h1 class="page-title">Question Banks &amp; Item Pools</h1>
+        <p class="page-subtitle">Curate reusable subject pools, collaborate with institution peers, import/export CSVs, and push items into exams.</p>
+    </div>
+    <div class="header-actions"><a href="{{ url_for('teacher.smart_import') }}" class="btn btn-secondary">Smart Import</a></div>
+</div>
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px;">
+    <!-- Create Question Bank Form -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Create New Question Bank</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('teacher.question_banks') }}">
+                <input type="hidden" name="action" value="create_bank">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Bank Title *</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Data Structures Pool" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Subject</label>
+                    <input type="text" name="subject" class="form-control" placeholder="e.g. Algorithms">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Category</label>
+                    <input type="text" name="category" class="form-control" value="General">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="2"></textarea>
+                </div>
+                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; cursor: pointer;">
+                    <input type="checkbox" name="is_shared" value="1">
+                    <span style="font-size: 13.5px;">Share with all faculty in my institution</span>
+                </label>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Question Bank</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Question Banks Directory -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Available Question Banks ({{ banks|length }})</h2>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if banks %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Bank Title</th>
+                                <th>Subject / Category</th>
+                                <th>Items</th>
+                                <th>Visibility</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in banks %}
+                            <tr>
+                                <td>
+                                    <strong>{{ b.title }}</strong>
+                                    <div style="font-size: 11px; color: var(--text-muted);">By {{ b.owner_name or b.owner_username }}</div>
+                                </td>
+                                <td>{{ b.subject or '—' }} <div style="font-size: 11px; color: var(--text-muted);">{{ b.category }}</div></td>
+                                <td><strong>{{ b.item_count }}</strong> items</td>
+                                <td>
+                                    {% if b.is_shared %}
+                                        <span class="badge badge-info">Institution Shared</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">Private</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a href="{{ url_for('teacher.question_bank_detail', bank_id=b.id) }}" class="btn btn-sm btn-primary">Open</a>
+                                        <a href="{{ url_for('teacher.export_bank_view', bank_id=b.id) }}" class="btn btn-sm btn-secondary">CSV</a>
+                                        {% if b.created_by == current_user.id %}
+                                        <form method="POST" action="{{ url_for('teacher.delete_bank_view', bank_id=b.id) }}" onsubmit="return confirm('Delete this Question Bank?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding: 36px; text-align: center;">
+                    <p style="color: var(--text-muted);">No Question Banks yet. Create one to start curating reusable items.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Create Examination — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo;
+            <a href="{{ url_for('teacher.quizzes') }}">My Examinations</a> &rsaquo;
+            <span>Create</span>
+        </div>
+        <h1 class="page-title">Author &amp; Configure Examination</h1>
+        <p class="page-subtitle">Set schedule windows, attempt limits, randomization, negative marking, and delivery options.</p>
+    </div>
+    <div class="header-actions"><a href="{{ url_for('teacher.smart_import') }}" class="btn btn-secondary">Import Questions Instead</a></div>
+</div>
+
+<div class="card" style="max-width: 920px; margin: 0 auto;">
+    <div class="card-body" style="padding: 32px;">
+        <form method="POST" action="{{ url_for('teacher.create_quiz_view') }}" class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="title" class="form-label">Examination Title *</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Midterm Assessment: Algorithms &amp; Complexity" required autofocus>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="description" class="form-label">Description / Syllabus Scope</label>
+                <textarea id="description" name="description" class="form-control" rows="2" placeholder="Outline topics evaluated..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="class_id" class="form-label">Target Assigned Class</label>
+                <select id="class_id" name="class_id" class="form-control">
+                    <option value="">-- Campus Wide (All Enrolled Students) --</option>
+                    {% for c in classes %}
+                        <option value="{{ c.class_id }}">{{ c.class_name }} (Sec {{ c.section }}) — {{ c.subject }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="subject" class="form-label">Subject / Discipline</label>
+                <input type="text" id="subject" name="subject" class="form-control" placeholder="e.g. Data Structures &amp; Algorithms">
+            </div>
+
+            <div class="form-group">
+                <label for="duration" class="form-label">Duration (Minutes) *</label>
+                <input type="number" id="duration" name="duration" class="form-control" min="1" max="300" value="30" required>
+            </div>
+
+            <div class="form-group">
+                <label for="passing_marks" class="form-label">Passing Percentage (%)</label>
+                <input type="number" id="passing_marks" name="passing_marks" class="form-control" min="0" max="100" value="40" required>
+            </div>
+
+            <div class="form-group">
+                <label for="total_marks" class="form-label">Target Total Marks</label>
+                <input type="number" id="total_marks" name="total_marks" class="form-control" min="1" value="100">
+            </div>
+
+            <div class="form-group">
+                <label for="question_count_limit" class="form-label">Questions Drawn Per Attempt (0 = All)</label>
+                <input type="number" id="question_count_limit" name="question_count_limit" class="form-control" min="0" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="start_time" class="form-label">Start Date &amp; Time (Optional)</label>
+                <input type="datetime-local" id="start_time" name="start_time" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="end_time" class="form-label">End Date &amp; Time (Optional)</label>
+                <input type="datetime-local" id="end_time" name="end_time" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="max_attempts" class="form-label">Maximum Attempts (0 = Unlimited)</label>
+                <input type="number" id="max_attempts" name="max_attempts" class="form-control" min="0" value="0">
+            </div>
+
+            <div class="form-group">
+                <label for="access_mode" class="form-label">Delivery Mode</label>
+                <select id="access_mode" name="access_mode" class="form-control">
+                    <option value="registered" selected>Registered Portal Students Only</option>
+                    <option value="both">Portal + Shareable External Link</option>
+                    <option value="link">Link-Only Examination</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="access_password" class="form-label">Exam Access Password (Optional)</label>
+                <input type="password" id="access_password" name="access_password" class="form-control" placeholder="Leave blank for no password">
+            </div>
+
+            <div class="form-group">
+                <label for="allowed_ips" class="form-label">Allowed IP Addresses (Comma-separated, Optional)</label>
+                <input type="text" id="allowed_ips" name="allowed_ips" class="form-control" placeholder="e.g. 127.0.0.1, 192.168.1.10">
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="instructions" class="form-label">Candidate Instructions</label>
+                <textarea id="instructions" name="instructions" class="form-control" rows="2" placeholder="Read carefully before starting. Ensure stable connection."></textarea>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1; background: var(--bg-surface); padding: 18px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <div style="font-weight: 700; margin-bottom: 12px;">Grading, Randomization &amp; Security Rules</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13.5px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="negative_marking" value="1">
+                        <span>Enable Negative Marking</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="shuffle_questions" value="1">
+                        <span>Randomize Question Order</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="randomize_answers" value="1">
+                        <span>Randomize Answer Option Order</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="allow_bookmark" value="1" checked>
+                        <span>Allow Question Bookmarking</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="results_published" value="1" checked>
+                        <span>Release Results Immediately After Grading</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="show_correct_answers" value="1" checked>
+                        <span>Show Correct Answer Keys During Review</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="allow_resit" value="1" checked>
+                        <span>Allow Re-sit / Multiple Attempts</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="resit_only_if_failed" value="1">
+                        <span>Restrict Re-sits to Unsuccessful Attempts</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="allow_guest" value="1">
+                        <span>Allow Guest Participants via Link</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="allow_embed" value="1">
+                        <span>Enable Safe Iframe Embedding</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="tab_switch_warning" value="1" checked>
+                        <span>Log Tab-Switch / Integrity Warnings</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions" style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px;">
+                <a href="{{ url_for('teacher.quizzes') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" name="save_draft" value="1" class="btn btn-secondary">Save as Draft</button>
+                <button type="submit" class="btn btn-primary">Publish &amp; Add Questions &rsaquo;</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

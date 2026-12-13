@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Student Directory — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>Students</span>
+        </div>
+        <h1 class="page-title">Enrolled Students Directory</h1>
+        <p class="page-subtitle">Filter students across your assigned classes and inspect individual examination histories.</p>
+    </div>
+    <div class="header-actions">
+        <form method="GET" action="{{ url_for('teacher.students') }}" style="display: flex; gap: 8px;">
+            <select name="class_id" class="form-control" onchange="this.form.submit()">
+                <option value="">All My Assigned Classes</option>
+                {% for c in classes %}
+                    <option value="{{ c.class_id }}" {% if selected_class_id == c.class_id %}selected{% endif %}>
+                        {{ c.class_name }} (Sec {{ c.section }}) — {{ c.subject }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if students %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Completed Attempts</th>
+                            <th>Average Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td><code style="font-family: var(--font-mono);">{{ s.roll_number or 'N/A' }}</code></td>
+                            <td>
+                                <strong>{{ s.full_name or s.username }}</strong>
+                                <div style="font-size: 11px; color: var(--text-muted);">{{ s.email }}</div>
+                            </td>
+                            <td>{{ s.class_name }} (Sec {{ s.section }})</td>
+                            <td>{{ s.attempts_count }}</td>
+                            <td><strong>{{ s.avg_score if s.avg_score is not none else '—' }}{% if s.avg_score is not none %}%{% endif %}</strong></td>
+                            <td>
+                                <a href="{{ url_for('teacher.student_detail', student_id=s.id) }}" class="btn btn-sm btn-primary">
+                                    Exam History &rsaquo;
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 40px; text-align: center;">
+                <p style="color: var(--text-muted);">No students found for this filter.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

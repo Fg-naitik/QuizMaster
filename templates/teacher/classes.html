@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}My Assigned Classes — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>Assigned Classes</span>
+        </div>
+        <h1 class="page-title">Assigned Classes &amp; Subjects</h1>
+        <p class="page-subtitle">Curriculum, rosters, and quiz assignments for each assigned course section.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if classes %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Class / Section</th>
+                            <th>Course Program</th>
+                            <th>Subject</th>
+                            <th>Enrolled Students</th>
+                            <th>Quizzes Scheduled</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in classes %}
+                        <tr>
+                            <td>
+                                <strong style="font-size: 1rem;">{{ c.class_name }}</strong>
+                                <span class="badge badge-primary" style="margin-left: 8px;">Section {{ c.section }}</span>
+                            </td>
+                            <td>{{ c.course_name or 'Standard Curriculum' }}</td>
+                            <td>
+                                <span class="badge badge-info">{{ c.subject }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ c.student_count }}</strong> students
+                            </td>
+                            <td>
+                                <strong>{{ c.quiz_count }}</strong> exams
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="{{ url_for('teacher.class_detail', class_id=c.class_id) }}" class="btn btn-sm btn-primary">
+                                        View Roster
+                                    </a>
+                                    <a href="{{ url_for('teacher.create_quiz_view') }}" class="btn btn-sm btn-secondary">
+                                        + Assign Quiz
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 48px 24px; text-align: center;">
+                <h3>No Classes Assigned</h3>
+                <p style="color: var(--text-muted); max-width: 480px; margin: 8px auto;">
+                    You are not currently assigned to any classes. Please reach out to your institution's College Administrator to configure your course allocations.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Cockpit — QuizMaster{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <span>{{ college_name }}</span> &rsaquo; <span>Faculty Workspace</span>
+        </div>
+        <h1 class="page-title">Faculty Cockpit</h1>
+        <p class="page-subtitle">Welcome back, {{ current_user.full_name }}. Manage examinations, question banks, live monitoring, and grading.</p>
+    </div>
+    <div class="header-actions dashboard-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('teacher.create_quiz_view') }}" class="btn btn-primary">
+            + Create Examination
+        </a>
+        <a href="{{ url_for('teacher.question_banks') }}" class="btn btn-secondary">
+            Question Banks
+        </a>
+        <a href="{{ url_for('teacher.smart_import') }}" class="btn btn-secondary">
+            Smart Import
+        </a>
+        <a href="{{ url_for('teacher.students') }}" class="btn btn-secondary">
+            Student Directory
+        </a>
+        <a href="{{ url_for('teacher.announcements') }}" class="btn btn-secondary">
+            Announcements
+        </a>
+    </div>
+</div>
+
+<!-- Primary KPIs Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ kpis.total_classes }}</div>
+            <div class="stat-label">Assigned Classes</div>
+            <div class="stat-subtext">{{ kpis.total_students }} enrolled students</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ kpis.total_quizzes }}</div>
+            <div class="stat-label">Total Quizzes Created</div>
+            <div class="stat-subtext">{{ kpis.active_exams }} active &bull; {{ kpis.scheduled_exams }} scheduled &bull; {{ kpis.completed_exams }} ended</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ kpis.pending_evaluations }}</div>
+            <div class="stat-label">Pending Evaluations</div>
+            <div class="stat-subtext">Descriptive &amp; upload reviews</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ kpis.avg_performance }}%</div>
+            <div class="stat-label">Average Student Performance</div>
+            <div class="stat-subtext">Across {{ kpis.total_completed_attempts }} submitted attempts</div>
+        </div>
+    </div>
+</div>
+
+<!-- Two-column Layout: Assigned Classes & Upcoming Schedule -->
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Assigned Classes &amp; Subjects</h2>
+                <p class="card-subtitle" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">Classes allocated by institution administration</p>
+            </div>
+            <a href="{{ url_for('teacher.classes') }}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if kpis.assigned_classes %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Class &amp; Section</th>
+                                <th>Subject</th>
+                                <th>Students</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in kpis.assigned_classes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ c.class_name }}</strong>
+                                    <span class="badge badge-secondary" style="margin-left: 6px;">Sec {{ c.section }}</span>
+                                </td>
+                                <td>{{ c.subject }}</td>
+                                <td>{{ c.enrolled_count }} enrolled</td>
+                                <td>
+                                    <a href="{{ url_for('teacher.class_detail', class_id=c.class_id) }}" class="btn btn-sm btn-secondary">Roster &rsaquo;</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding: 32px 16px; text-align: center;">
+                    <p style="color: var(--text-muted);">No classes assigned yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Upcoming Examination Schedule -->
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Upcoming Examination Schedule</h2>
+                <p class="card-subtitle" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">Scheduled and active timed examinations</p>
+            </div>
+            <a href="{{ url_for('teacher.quizzes') }}" class="btn btn-secondary btn-sm">All Quizzes</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if kpis.upcoming_schedule %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Examination</th>
+                                <th>Class</th>
+                                <th>Window</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in kpis.upcoming_schedule %}
+                            <tr>
+                                <td><strong>{{ s.title }}</strong></td>
+                                <td>{{ s.class_name or 'Campus-Wide' }}</td>
+                                <td style="font-size: 12px;">{{ s.start_time or 'Open Now' }}</td>
+                                <td>{{ s.duration }} mins</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding: 32px 16px; text-align: center;">
+                    <p style="color: var(--text-muted);">No future scheduled windows configured. Configure start/end dates in quiz settings.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Student Submissions -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Recent Examination Activity</h2>
+            <p class="card-subtitle" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">Latest candidate submissions and evaluation queue</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            {% if kpis.pending_evaluations > 0 %}
+                <a href="{{ url_for('teacher.evaluations') }}" class="btn btn-warning btn-sm">Grade Pending ({{ kpis.pending_evaluations }})</a>
+            {% endif %}
+            <a href="{{ url_for('teacher.results') }}" class="btn btn-secondary btn-sm">Results Center</a>
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if kpis.recent_activity %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Examination</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in kpis.recent_activity %}
+                        <tr>
+                            <td>
+                                {% if a.is_guest %}
+                                    <strong>{{ a.guest_name or 'Guest Candidate' }}</strong> <span class="badge badge-info">Guest</span>
+                                {% else %}
+                                    <strong>{{ a.full_name or a.username }}</strong>
+                                    <div style="font-size: 11px; color: var(--text-muted);">@{{ a.username }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.quiz_title }}</td>
+                            <td>
+                                {% if a.needs_manual_evaluation %}
+                                    <span class="badge badge-warning">Pending Manual Review</span>
+                                {% else %}
+                                    <strong>{{ a.score }}</strong> / {{ a.max_marks or a.total_questions }} ({{ a.percentage }}%)
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if a.status == 'completed' %}badge-success{% elif a.status == 'timed_out' %}badge-warning{% else %}badge-secondary{% endif %}">
+                                    {{ a.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('teacher.evaluate_attempt', attempt_id=a.id) }}" class="btn btn-sm {% if a.needs_manual_evaluation %}btn-primary{% else %}btn-secondary{% endif %}">
+                                    {% if a.needs_manual_evaluation %}Grade{% else %}Inspect{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 32px 16px; text-align: center;">
+                <p style="color: var(--text-muted);">No student examination activity recorded yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

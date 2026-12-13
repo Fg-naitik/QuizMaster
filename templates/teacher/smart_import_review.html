@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Review Smart Import - Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb"><a href="{{ url_for('teacher.smart_import') }}">Smart Question Import</a> &rsaquo; <span>Review</span></div>
+        <h1 class="page-title">Review Extracted Questions</h1>
+        <p class="page-subtitle">Nothing is committed until you explicitly confirm a destination. Missing keys and malformed questions must be corrected.</p>
+    </div>
+</div>
+
+<nav class="import-steps" aria-label="Import progress">
+    <span class="import-step" style="background: var(--success-bg); color: var(--success-text);">1. Upload</span>
+    <span class="import-step" style="background: var(--primary); color: white;">2. Review</span>
+    <span class="import-step" style="background: var(--bg-surface); color: var(--text-muted);">3. Choose destination</span>
+    <span class="import-step" style="background: var(--bg-surface); color: var(--text-muted);">4. Save draft</span>
+</nav>
+
+<div class="card" style="margin-bottom: 20px;">
+    <div class="card-body" style="padding: 16px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center;">
+        <span><strong>{{ smart_import.detected_count }}</strong> detected</span>
+        <span><strong>{{ review_summary.total }}</strong> review cards</span>
+        <span><strong id="selectedCount">{{ review_summary.selected }}</strong> selected</span>
+        <span><strong>{{ review_summary.total - review_summary.requires_correction }}</strong> currently valid</span>
+        <span><strong>{{ review_summary.requires_correction }}</strong> need review</span>
+        <span><strong>{{ review_summary.duplicates }}</strong> duplicate flags</span>
+        <span class="badge badge-info">{{ smart_import.source_type|title }}</span>
+        {% for source in smart_import.source_files %}
+            <a class="btn btn-sm btn-secondary" target="_blank" rel="noopener" href="{{ url_for('teacher.smart_import_source', import_id=smart_import.id, source_index=loop.index0) }}">View {{ source.original_name }}</a>
+            {% if source.extension in ('jpg', 'jpeg', 'png', 'webp') %}<details style="flex-basis: 100%;"><summary style="cursor: pointer; color: var(--primary);">Preview {{ source.original_name }}</summary><img src="{{ url_for('teacher.smart_import_source', import_id=smart_import.id, source_index=loop.index0) }}" alt="Original source {{ source.original_name }}" style="max-width: min(100%, 760px); max-height: 480px; object-fit: contain; margin-top: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);"></details>{% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<form id="reviewImportForm" method="POST" action="{{ url_for('teacher.smart_import_review', import_id=smart_import.id, quiz_id=initial_quiz_id, bank_id=initial_bank_id) }}">
+    <div class="card" style="margin-bottom: 18px;"><div class="card-body review-toolbar" style="padding: 12px 18px;"><span style="font-size: 13px; color: var(--text-muted);">Review, reorder, or remove each extracted item. Changes remain a draft until confirmation.</span><div class="review-toolbar-actions"><button type="button" id="selectAllImportQuestions" class="btn btn-sm btn-secondary">Select all</button><button type="button" id="selectNoImportQuestions" class="btn btn-sm btn-secondary">Select none</button><button type="submit" name="action" value="add_blank" class="btn btn-sm btn-secondary" formnovalidate>Add missing question</button></div></div></div>
+    {% for item in review_questions %}
+    <article class="card review-question-card" style="margin-bottom: 18px; border-left: 4px solid {% if item.warnings %}var(--warning){% else %}var(--success){% endif %};">
+        <div class="card-body" style="padding: 20px;">
+            <div class="review-question-meta">
+                <label style="display: flex; gap: 8px; align-items: center; font-weight: 700;"><input class="review-select" type="checkbox" name="selected_{{ item.id }}" value="1" {% if item.selected %}checked{% endif %}> Import this question</label>
+                <div style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--text-muted);">
+                    <label>Order <input class="form-control" style="width: 62px; display: inline-block; padding: 4px 6px;" type="number" min="1" name="position_{{ item.id }}" value="{{ item.position }}"></label>
+                    {% if item.source_ref %}<span>&bull; {{ item.source_ref }}</span>{% endif %}
+                    {% if item.ocr_confidence is not none %}<span class="badge badge-info">OCR confidence: {{ item.ocr_confidence }}%</span>{% endif %}
+                    {% if item.duplicate_status %}<span class="badge badge-warning">{{ item.duplicate_status|title }} duplicate</span>{% endif %}
+                </div>
+            </div>
+            {% if item.warnings %}<div style="margin-bottom: 14px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warning-bg); color: var(--warning-text); font-size: 13px;"><strong>Review required:</strong><ul style="margin: 6px 0 0 18px;">{% for warning in item.warnings %}<li>{{ warning }}</li>{% endfor %}</ul></div>{% endif %}
+            {% if item.raw_text %}<details style="margin: 0 0 14px;"><summary style="cursor: pointer; color: var(--primary); font-size: 13px;">View extracted source context</summary><pre style="white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; padding: 10px; border-radius: var(--radius-sm); background: var(--bg-surface); border: 1px solid var(--border-color); font: inherit; font-size: 12px;">{{ item.raw_text }}</pre></details>{% endif %}
+            <button type="button" class="btn btn-sm btn-danger remove-review-question" style="float: right; margin-bottom: 8px;">Remove from import</button>
+            <div class="form-grid" style="display: grid; grid-template-columns: 1.3fr .7fr .45fr; gap: 12px;">
+                <div class="form-group review-field-group"><label class="form-label">Question text</label><textarea class="form-control" name="question_text_{{ item.id }}" rows="3" required>{{ item.question_text }}</textarea></div>
+                <div class="form-group review-field-group"><label class="form-label">Question type</label><select class="form-control" name="question_type_{{ item.id }}">{% for key, label in question_types.items() %}<option value="{{ key }}" {% if item.question_type == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="form-group review-field-group"><label class="form-label">Marks</label><input class="form-control" type="number" min="0.5" step="0.5" name="marks_{{ item.id }}" value="{{ item.marks }}" required><span class="field-help">Half-mark increments</span></div>
+            </div>
+            <div class="form-grid review-options" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                {% for key, label in [('a','A'), ('b','B'), ('c','C'), ('d','D')] %}<div class="form-group"><label class="form-label">Option {{ label }}</label><input class="form-control" name="option_{{ key }}_{{ item.id }}" value="{{ item['option_' ~ key] or '' }}"></div>{% endfor %}
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin: -3px 0 12px;">The assessment model supports options A–D. Clear an option to remove it; fill an empty option to add it.</p>
+            <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    {% if item.question_type == 'mcq' %}
+                    <fieldset class="answer-selector"><legend>Correct answer</legend>
+                        {% for key, label in [('A', 'Option A'), ('B', 'Option B'), ('C', 'Option C'), ('D', 'Option D')] %}
+                        <label class="answer-choice" for="correct_{{ item.id }}_{{ key }}"><input type="radio" id="correct_{{ item.id }}_{{ key }}" name="correct_answer_{{ item.id }}" value="{{ key }}" {% if item.correct_answer == key %}checked{% endif %}> {{ label }}</label>
+                        {% endfor %}
+                    </fieldset>
+                    {% if not item.correct_answer %}<span class="field-error">Choose the verified correct option (A–D) before importing.</span>{% endif %}
+                    {% else %}
+                    <label class="form-label">Correct answer</label><input class="form-control" name="correct_answer_{{ item.id }}" value="{{ item.correct_answer or '' }}" placeholder="Required for auto-graded types">
+                    {% endif %}
+                </div>
+                <div class="form-group"><label class="form-label">Accepted answers / blank order</label><input class="form-control" name="accepted_answers_{{ item.id }}" value="{{ item.accepted_answers or '' }}" placeholder="e.g. WAL, Write-Ahead Logging"></div>
+                <div class="form-group"><label class="form-label">Topic / category</label><input class="form-control" name="topic_{{ item.id }}" value="{{ item.topic or '' }}" placeholder="Topic"></div>
+            </div>
+            <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group"><label class="form-label">Matching pairs</label><textarea class="form-control" name="matching_pairs_json_{{ item.id }}" rows="2" placeholder="Term -> Definition">{{ item.matching_pairs_json or '' }}</textarea></div>
+                <div class="form-group"><label class="form-label">Rubric / manual-grading guidance</label><textarea class="form-control" name="rubric_{{ item.id }}" rows="2">{{ item.rubric or '' }}</textarea></div>
+            </div>
+            <div class="form-group"><label class="form-label">Explanation (teacher-facing)</label><textarea class="form-control" name="explanation_{{ item.id }}" rows="2">{{ item.explanation or '' }}</textarea></div>
+            <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;"><div class="form-group"><label class="form-label">Category</label><input class="form-control" name="category_{{ item.id }}" value="{{ item.category or '' }}"></div><div class="form-group"><label class="form-label">Difficulty</label><select class="form-control" name="difficulty_{{ item.id }}">{% for level in ['easy', 'medium', 'hard'] %}<option value="{{ level }}" {% if item.difficulty == level %}selected{% endif %}>{{ level|title }}</option>{% endfor %}</select></div></div>
+            <input type="hidden" name="negative_marks_{{ item.id }}" value="{{ item.negative_marks or 0 }}"><input type="hidden" name="partial_credit_{{ item.id }}" value="{{ 1 if item.partial_credit else 0 }}"><input type="hidden" name="case_sensitive_{{ item.id }}" value="{{ 1 if item.case_sensitive else 0 }}">
+        </div>
+    </article>
+    {% endfor %}
+
+    <div class="card" style="margin-top: 20px;">
+        <div class="card-header"><h2 class="card-title" style="margin: 0;">5. Select Destination &amp; 6. Confirm</h2></div>
+        <div class="card-body" style="padding: 20px;">
+            <p style="color: var(--text-muted); margin-top: 0;">Existing duplicates can be skipped, but nothing is overwritten. New quizzes are drafts until you publish them.</p>
+            <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="form-group"><label class="form-label">Import destination</label><select name="destination_choice" class="form-control" required>
+                    <option value="">-- Choose destination --</option>
+                    <optgroup label="Existing question banks">{% for bank in banks %}<option value="bank:{{ bank.id }}" {% if initial_bank_id == bank.id %}selected{% endif %}>Question Bank: {{ bank.title }}</option>{% endfor %}</optgroup>
+                    <optgroup label="Existing examinations">{% for quiz in quizzes %}<option value="quiz:{{ quiz.id }}" {% if initial_quiz_id == quiz.id %}selected{% endif %}>Examination: {{ quiz.title }}</option>{% endfor %}</optgroup>
+                    <optgroup label="Create new"><option value="new_bank">New Question Bank</option><option value="new_quiz">New Draft Examination</option></optgroup>
+                </select></div>
+                <div class="form-group"><label class="form-label">Title for new destination only</label><input class="form-control" name="destination_title" placeholder="e.g. Imported Midterm Bank"><input type="text" class="form-control" style="margin-top: 8px;" name="destination_subject" placeholder="Subject (optional)"></div>
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; margin: 12px 0 18px;"><input type="checkbox" name="skip_duplicates" value="1" checked> Skip exact or potential duplicates in the selected destination</label>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;"><button type="submit" name="action" value="cancel" class="btn btn-danger" formnovalidate>Cancel Import</button><button type="submit" name="action" value="save_review" class="btn btn-secondary">Save Review</button><button type="submit" name="action" value="commit" class="btn btn-primary">Confirm &amp; Import Selected</button></div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}<script>(function () { function updateSelectedCount() { document.getElementById('selectedCount').textContent = document.querySelectorAll('.review-select:checked').length; } document.querySelectorAll('.review-select').forEach(function (box) { box.addEventListener('change', updateSelectedCount); }); document.getElementById('selectAllImportQuestions').addEventListener('click', function () { document.querySelectorAll('.review-select').forEach(function (box) { box.checked = true; }); updateSelectedCount(); }); document.getElementById('selectNoImportQuestions').addEventListener('click', function () { document.querySelectorAll('.review-select').forEach(function (box) { box.checked = false; }); updateSelectedCount(); }); document.querySelectorAll('.remove-review-question').forEach(function (button) { button.addEventListener('click', function () { var card = button.closest('.review-question-card'); card.querySelector('.review-select').checked = false; card.style.display = 'none'; updateSelectedCount(); }); }); }());</script>{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cls.name }} Roster — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo;
+            <a href="{{ url_for('teacher.classes') }}">Classes</a> &rsaquo;
+            <span>{{ cls.name }}</span>
+        </div>
+        <h1 class="page-title">{{ cls.name }} (Section {{ cls.section }})</h1>
+        <p class="page-subtitle">{{ cls.course_name or 'Undergraduate Program' }} &bull; Session: {{ cls.session_name or 'Current' }} &bull; Total Students: {{ students|length }}</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('teacher.create_quiz_view') }}" class="btn btn-primary">
+            + Assign Examination
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 class="card-title" style="margin: 0;">Enrolled Student Roster</h2>
+            <p class="card-subtitle" style="margin: 0; color: var(--text-muted); font-size: 0.85rem;">Official class roster with quiz performance tracking</p>
+        </div>
+        <span class="badge badge-primary">{{ students|length }} Enrolled</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if students %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Roll Number</th>
+                            <th>Student Name</th>
+                            <th>Email Address</th>
+                            <th>Exams Taken</th>
+                            <th>Average Score</th>
+                            <th>Performance Tier</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>
+                                <strong style="font-family: var(--font-mono);">{{ s.roll_number or 'N/A' }}</strong>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('teacher.student_detail', student_id=s.id) }}" style="font-weight: 700; text-decoration: none;">
+                                    {{ s.full_name or s.username }}
+                                </a>
+                                <div style="font-size: 11px; color: var(--text-muted);">@{{ s.username }}</div>
+                            </td>
+                            <td>{{ s.email }}</td>
+                            <td>
+                                <strong>{{ s.attempts_count }}</strong> completed
+                            </td>
+                            <td>
+                                {% if s.avg_score is not none %}
+                                    <strong>{{ s.avg_score }}%</strong>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">No attempts</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if s.avg_score is not none %}
+                                    {% if s.avg_score >= 80 %}
+                                        <span class="badge badge-success">Distinction</span>
+                                    {% elif s.avg_score >= 60 %}
+                                        <span class="badge badge-primary">First Class</span>
+                                    {% elif s.avg_score >= 40 %}
+                                        <span class="badge badge-warning">Pass</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">Needs Intervention</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-secondary">Pending</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 40px; text-align: center;">
+                <p style="color: var(--text-muted);">No students are currently enrolled in this class section.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

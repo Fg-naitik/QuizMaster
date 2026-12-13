@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate Attempt #{{ attempt.id }} — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo;
+            <a href="{{ url_for('teacher.evaluations') }}">Evaluations</a> &rsaquo;
+            <span>Attempt #{{ attempt.id }}</span>
+        </div>
+        <h1 class="page-title">Evaluate Submission: {{ attempt.quiz_title }}</h1>
+        <p class="page-subtitle">
+            Candidate:
+            {% if attempt.is_guest %}
+                <strong>{{ attempt.guest_name or 'Guest' }}</strong> ({{ attempt.guest_email or 'No email' }})
+            {% else %}
+                <strong>{{ attempt.full_name or attempt.username }}</strong> (@{{ attempt.username }})
+            {% endif %}
+            &bull; Tab Switches: <strong>{{ attempt.tab_switch_count or 0 }}</strong>
+        </p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('teacher.evaluations') }}" class="btn btn-secondary">&lsaquo; Back to Evaluations</a>
+    </div>
+</div>
+
+{% if integrity_logs %}
+<div class="card" style="margin-bottom: 20px; border-left: 4px solid var(--warning); padding: 14px 20px;">
+    <strong style="color: var(--warning-text);">Integrity Events Recorded ({{ integrity_logs|length }}):</strong>
+    <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 6px;">
+        {% for log in integrity_logs[:5] %}
+            <div>&bull; [{{ log.created_at }}] <strong>{{ log.event_type }}</strong> — {{ log.details }}</div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('teacher.evaluate_attempt', attempt_id=attempt.id) }}">
+    <div class="dashboard-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <div>
+            {% for item in review %}
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface);">
+                    <div>
+                        <span class="badge badge-info">Question {{ loop.index }}</span>
+                        <span class="badge badge-secondary" style="margin-left: 6px;">{{ (item.question_type or 'mcq')|upper }}</span>
+                        <span class="badge badge-warning" style="margin-left: 6px;">Max Marks: {{ item.max_marks }}</span>
+                    </div>
+                    {% if item.question_type in ('descriptive', 'file_upload') or (item.question_type == 'short_answer' and not item.accepted_answers) %}
+                        <span class="badge badge-warning">Manual Grading</span>
+                    {% elif item.is_correct %}
+                        <span class="badge badge-success">Auto-Graded Correct</span>
+                    {% else %}
+                        <span class="badge badge-danger">Incorrect / Partial</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <p style="font-weight: 600; font-size: 1rem; margin-bottom: 14px;">{{ item.question }}</p>
+
+                    {% if item.question_type in ('descriptive', 'short_answer') %}
+                        <div style="background: var(--bg-surface); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 12px;">
+                            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Candidate Response:</div>
+                            <div style="white-space: pre-wrap;">{{ item.descriptive_answer or item.selected_answer or '— [No Response] —' }}</div>
+                        </div>
+                    {% elif item.question_type == 'file_upload' %}
+                        <div style="background: var(--bg-surface); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 12px;">
+                            <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px;">Uploaded Submission File:</div>
+                            {% if item.uploaded_file_path %}
+                                <a href="{{ url_for('teacher.download_submission_file', subpath=item.uploaded_file_path) }}" class="btn btn-sm btn-primary">
+                                    Download {{ item.uploaded_file_name or 'Submitted File' }}
+                                </a>
+                            {% else %}
+                                <span style="color: var(--text-muted);">No file uploaded.</span>
+                            {% endif %}
+                        </div>
+                    {% elif item.question_type in ('matching', 'fill_blank', 'multiple_answer') %}
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                            Submitted: <strong>{{ item.selected_answer or item.response_json or 'None' }}</strong>
+                            &bull; Expected: <strong>{{ item.correct_answer }}</strong>
+                        </div>
+                    {% else %}
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                            Selected: <strong>{{ item.selected_answer or 'None' }}</strong>
+                            &bull; Correct Key: <strong>{{ item.correct_answer }}</strong>
+                        </div>
+                    {% endif %}
+
+                    {% if item.rubric or item.explanation %}
+                        <div style="margin-bottom: 12px; font-size: 12.5px; color: var(--text-muted);">
+                            <strong>Rubric / Explanation:</strong> {{ item.rubric or item.explanation }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Editable Marks & Per-Question Feedback (Allows Manual Adjustment on ANY question) -->
+                    <div style="display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; padding-top: 10px; border-top: 1px solid var(--border-color);">
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label" style="font-size: 12px; font-weight: 700;">Awarded Marks</label>
+                            <input type="number" step="0.25" min="-{{ item.max_marks }}" max="{{ item.max_marks }}"
+                                   name="marks_{{ item.question_id }}" class="form-control"
+                                   value="{{ item.awarded_marks if item.awarded_marks is not none else 0.0 }}" required>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label" style="font-size: 12px; font-weight: 700;">Per-Question Feedback</label>
+                            <input type="text" name="feedback_{{ item.question_id }}" class="form-control"
+                                   placeholder="Notes or justification..." value="{{ item.feedback or '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            <div class="card" style="position: sticky; top: 88px;">
+                <div class="card-header">
+                    <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Final Grading &amp; Feedback</h2>
+                </div>
+                <div class="card-body">
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-size: 12px; color: var(--text-muted);">Current Total Score</div>
+                        <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">
+                            {{ attempt.score }} / {{ attempt.max_marks or attempt.total_questions }} ({{ attempt.percentage }}%)
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="overall_feedback" class="form-label" style="font-weight: 700;">Overall Faculty Feedback</label>
+                        <textarea id="overall_feedback" name="overall_feedback" class="form-control" rows="4" placeholder="Overall commentary...">{{ attempt.teacher_feedback or '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        Save &amp; Finalize Evaluation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

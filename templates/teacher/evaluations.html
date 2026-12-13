@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Evaluations — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>Pending Evaluations</span>
+        </div>
+        <h1 class="page-title">Pending Descriptive Answer Evaluations</h1>
+        <p class="page-subtitle">Submissions containing short-answer or long-form descriptive responses awaiting faculty review and grading.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 class="card-title" style="margin: 0;">Submissions Requiring Manual Evaluation</h2>
+            <p class="card-subtitle" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">Assign rubric marks and qualitative feedback to students</p>
+        </div>
+        <span class="badge badge-warning">{{ pending_evaluations|length }} Pending</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if pending_evaluations %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Examination</th>
+                            <th>Class Section</th>
+                            <th>Submitted At</th>
+                            <th>Current Auto Score</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in pending_evaluations %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 600;">{{ a.full_name or a.username }}</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">{{ a.email }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ a.quiz_title }}</strong>
+                            </td>
+                            <td>
+                                {% if a.class_name %}
+                                    {{ a.class_name }} (Sec {{ a.class_section }})
+                                {% else %}
+                                    <span class="badge badge-secondary">Campus-Wide</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.submitted_at }}</td>
+                            <td>
+                                <strong>{{ a.current_score }}</strong> / {{ a.total_questions }}
+                                <div style="font-size: 11px; color: var(--text-muted);">Objective items evaluated</div>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('teacher.evaluate_attempt', attempt_id=a.id) }}" class="btn btn-sm btn-primary">
+                                    Grade &amp; Feedback &rsaquo;
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 48px 24px; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 8px;">&check;</div>
+                <h3>All Evaluations Up to Date</h3>
+                <p style="color: var(--text-muted); max-width: 480px; margin: 8px auto;">
+                    There are no student submissions currently pending manual grading. All descriptive responses have been evaluated.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

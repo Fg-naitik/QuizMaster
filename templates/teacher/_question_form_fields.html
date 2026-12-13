@@ -1,0 +1,179 @@
+{# Shared Question Creation / Edit Form Fields for all 8 Question Types #}
+{% set current_type = (question.question_type if question else 'mcq') or 'mcq' %}
+{% set form_uid = form_prefix|default('qform') %}
+
+<div class="form-group" style="margin-bottom: 14px;">
+    <label for="{{ form_uid }}_type" class="form-label" style="font-weight: 700;">Question Format *</label>
+    <select id="{{ form_uid }}_type" name="question_type" class="form-control" onchange="toggleQuestionTypeFields('{{ form_uid }}', this.value)" required>
+        {% for key, label in question_types.items() %}
+            <option value="{{ key }}" {% if current_type == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div class="form-group" style="margin-bottom: 14px;">
+    <label for="{{ form_uid }}_prompt" class="form-label" style="font-weight: 700;">Question Prompt *</label>
+    <textarea id="{{ form_uid }}_prompt" name="question" class="form-control" rows="3" placeholder="Enter question statement (for Fill in the Blank, use [___] where blanks belong)..." required>{{ question.question if question else '' }}</textarea>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;">
+    <div class="form-group">
+        <label class="form-label">Marks *</label>
+        <input type="number" step="0.5" min="0.5" name="marks" class="form-control" value="{{ question.marks if question and question.marks else 1.0 }}" required>
+    </div>
+    <div class="form-group">
+        <label class="form-label">Negative Penalty</label>
+        <input type="number" step="0.25" min="0" name="negative_marks" class="form-control" value="{{ question.negative_marks if question and question.negative_marks else 0.0 }}">
+    </div>
+    <div class="form-group">
+        <label class="form-label">Difficulty</label>
+        {% set curr_diff = question.difficulty if question and question.difficulty else 'medium' %}
+        <select name="difficulty" class="form-control">
+            <option value="easy" {% if curr_diff == 'easy' %}selected{% endif %}>Easy</option>
+            <option value="medium" {% if curr_diff == 'medium' %}selected{% endif %}>Medium</option>
+            <option value="hard" {% if curr_diff == 'hard' %}selected{% endif %}>Hard</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label class="form-label">Topic / Tag</label>
+        <input type="text" name="topic" class="form-control" placeholder="e.g. Graphs" value="{{ question.topic if question and question.topic else '' }}">
+    </div>
+</div>
+
+<!-- MCQ & Multiple-Answer Options Block -->
+<div id="{{ form_uid }}_optionsBlock" style="display: none; margin-bottom: 14px; padding: 14px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+        <div class="form-group">
+            <label class="form-label">Option A</label>
+            <input type="text" id="{{ form_uid }}_optA" name="option_a" class="form-control" placeholder="Option A" value="{{ question.option_a if question else '' }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Option B</label>
+            <input type="text" id="{{ form_uid }}_optB" name="option_b" class="form-control" placeholder="Option B" value="{{ question.option_b if question else '' }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Option C</label>
+            <input type="text" id="{{ form_uid }}_optC" name="option_c" class="form-control" placeholder="Option C" value="{{ question.option_c if question else '' }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Option D</label>
+            <input type="text" id="{{ form_uid }}_optD" name="option_d" class="form-control" placeholder="Option D" value="{{ question.option_d if question else '' }}">
+        </div>
+    </div>
+
+    <!-- Single Correct Choice (MCQ) -->
+    <div id="{{ form_uid }}_singleCorrectWrap">
+        <label class="form-label" style="font-weight: 700;">Correct Option *</label>
+        {% set curr_ca = (question.correct_answer if question else 'A') or 'A' %}
+        <div style="display: flex; gap: 16px;">
+            {% for opt in ['A', 'B', 'C', 'D'] %}
+                <label style="cursor: pointer;"><input type="radio" name="correct_answer" value="{{ opt }}" {% if curr_ca == opt %}checked{% endif %}> Option {{ opt }}</label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Multiple Correct Checkboxes (Multiple-Answer) -->
+    <div id="{{ form_uid }}_multiCorrectWrap" style="display: none;">
+        <label class="form-label" style="font-weight: 700;">Select All Correct Options *</label>
+        {% set curr_multi = (question.correct_answer if question and question.correct_answer else '') %}
+        <div style="display: flex; gap: 16px;">
+            {% for opt in ['A', 'B', 'C', 'D'] %}
+                <label style="cursor: pointer;"><input type="checkbox" name="multi_correct" value="{{ opt }}" {% if opt in curr_multi %}checked{% endif %}> Option {{ opt }}</label>
+            {% endfor %}
+        </div>
+        <label style="display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px;">
+            <input type="checkbox" name="partial_credit" value="1" {% if not question or question.partial_credit != 0 %}checked{% endif %}>
+            <span>Award partial credit for partially correct selections</span>
+        </label>
+    </div>
+</div>
+
+<!-- True/False Block -->
+<div id="{{ form_uid }}_tfBlock" style="display: none; margin-bottom: 14px; padding: 14px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+    <label class="form-label" style="font-weight: 700;">Correct Statement Truth Value *</label>
+    {% set tf_ca = (question.correct_answer if question else 'A') or 'A' %}
+    <div style="display: flex; gap: 24px;">
+        <label style="cursor: pointer;"><input type="radio" name="tf_answer" value="A" {% if tf_ca in ('A', 'TRUE') %}checked{% endif %}> <strong>True</strong></label>
+        <label style="cursor: pointer;"><input type="radio" name="tf_answer" value="B" {% if tf_ca in ('B', 'FALSE') %}checked{% endif %}> <strong>False</strong></label>
+    </div>
+</div>
+
+<!-- Short Answer / Fill in the Blank Block -->
+<div id="{{ form_uid }}_shortFillBlock" style="display: none; margin-bottom: 14px; padding: 14px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+    <label class="form-label" style="font-weight: 700;">Accepted Answer(s)</label>
+    <input type="text" name="accepted_answers" class="form-control"
+           placeholder="Short Answer: 'TCP, Transmission Control Protocol' | Multi-blank: 'SQLite | WAL, Write-Ahead Logging' (Leave empty for manual short-answer grading)"
+           value="{{ accepted_text|default('') }}">
+    <div style="display: flex; gap: 16px; margin-top: 8px; font-size: 12.5px;">
+        <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" name="case_sensitive" value="1" {% if question and question.case_sensitive %}checked{% endif %}>
+            <span>Case-sensitive matching</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" name="partial_credit" value="1" {% if not question or question.partial_credit != 0 %}checked{% endif %}>
+            <span>Partial credit per blank</span>
+        </label>
+    </div>
+</div>
+
+<!-- Matching Pairs Block -->
+<div id="{{ form_uid }}_matchingBlock" style="display: none; margin-bottom: 14px; padding: 14px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+    <label class="form-label" style="font-weight: 700;">Matching Pairs (One pair per line using <code>-&gt;</code>) *</label>
+    <textarea name="matching_pairs_raw" class="form-control" rows="4" placeholder="HTTP -> Port 80&#10;HTTPS -> Port 443&#10;SSH -> Port 22">{{ matching_text|default('') }}</textarea>
+    <small style="color: var(--text-muted); font-size: 11.5px;">At least 2 pairs required. Partial credit is awarded proportionally per correct match.</small>
+</div>
+
+<!-- Descriptive / File Upload Rubric Block -->
+<div id="{{ form_uid }}_rubricBlock" style="display: none; margin-bottom: 14px; padding: 14px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+    <label class="form-label" style="font-weight: 700;">Evaluation Rubric / Model Answer Guidelines</label>
+    <textarea name="desc_rubric" class="form-control" rows="3" placeholder="Outline expected concepts, key grading criteria, or accepted file format notes...">{{ question.rubric if question and question.rubric else '' }}</textarea>
+</div>
+
+<!-- Media Attachment & Safe YouTube/Vimeo Embed -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+    <div class="form-group">
+        <label class="form-label">Question Image Attachment (Optional)</label>
+        <input type="file" name="media_file" class="form-control" accept=".png,.jpg,.jpeg,.gif,.webp,.svg">
+    </div>
+    <div class="form-group">
+        <label class="form-label">YouTube / Vimeo Video URL (Optional)</label>
+        <input type="url" name="embed_url" class="form-control" placeholder="https://www.youtube.com/watch?v=..." value="{{ question.embed_url if question and question.embed_url else '' }}">
+    </div>
+</div>
+
+<div class="form-group" style="margin-bottom: 18px;">
+    <label class="form-label">Answer Explanation (Shown during post-exam review)</label>
+    <textarea name="explanation" class="form-control" rows="2" placeholder="Provide conceptual explanation...">{{ question.explanation if question else '' }}</textarea>
+</div>
+
+<script>
+function toggleQuestionTypeFields(prefix, type) {
+    const optBlock = document.getElementById(prefix + '_optionsBlock');
+    const singleWrap = document.getElementById(prefix + '_singleCorrectWrap');
+    const multiWrap = document.getElementById(prefix + '_multiCorrectWrap');
+    const tfBlock = document.getElementById(prefix + '_tfBlock');
+    const shortFillBlock = document.getElementById(prefix + '_shortFillBlock');
+    const matchBlock = document.getElementById(prefix + '_matchingBlock');
+    const rubricBlock = document.getElementById(prefix + '_rubricBlock');
+
+    [optBlock, tfBlock, shortFillBlock, matchBlock, rubricBlock].forEach(el => { if (el) el.style.display = 'none'; });
+
+    if (type === 'mcq' || type === 'multiple_answer') {
+        optBlock.style.display = 'block';
+        singleWrap.style.display = (type === 'mcq') ? 'block' : 'none';
+        multiWrap.style.display = (type === 'multiple_answer') ? 'block' : 'none';
+    } else if (type === 'true_false') {
+        tfBlock.style.display = 'block';
+    } else if (type === 'short_answer' || type === 'fill_blank') {
+        shortFillBlock.style.display = 'block';
+    } else if (type === 'matching') {
+        matchBlock.style.display = 'block';
+    } else {
+        rubricBlock.style.display = 'block';
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    const sel = document.getElementById('{{ form_uid }}_type');
+    if (sel) toggleQuestionTypeFields('{{ form_uid }}', sel.value);
+});
+</script>

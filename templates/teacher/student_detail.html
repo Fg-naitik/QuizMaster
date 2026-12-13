@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.full_name or student.username }} Performance — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo;
+            <a href="{{ url_for('teacher.students') }}">Students</a> &rsaquo;
+            <span>{{ student.full_name or student.username }}</span>
+        </div>
+        <h1 class="page-title">{{ student.full_name or student.username }}</h1>
+        <p class="page-subtitle">
+            Class: <strong>{{ enrollment.class_name }} (Sec {{ enrollment.section }})</strong>
+            &bull; Roll No: <strong>{{ enrollment.roll_number or 'N/A' }}</strong>
+            &bull; Email: {{ student.email }}
+        </p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('teacher.class_detail', class_id=enrollment.class_id) }}" class="btn btn-secondary">Back to Class Roster</a>
+    </div>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ completed_count }}</div>
+            <div class="stat-label">Exams Completed (Yours)</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ avg_score }}%</div>
+            <div class="stat-label">Average Score</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title" style="margin: 0;">Examination History</h2>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if attempts %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Examination</th>
+                            <th>Subject</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Status</th>
+                            <th>Submitted At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in attempts %}
+                        <tr>
+                            <td><strong>{{ a.quiz_title }}</strong></td>
+                            <td>{{ a.subject or 'General' }}</td>
+                            <td>{{ a.score }} / {{ a.max_marks or a.total_questions }}</td>
+                            <td><strong>{{ a.percentage }}%</strong></td>
+                            <td><span class="badge {% if a.status == 'completed' %}badge-success{% else %}badge-warning{% endif %}">{{ a.status }}</span></td>
+                            <td>{{ a.submitted_at or a.started_at }}</td>
+                            <td>
+                                <a href="{{ url_for('teacher.evaluate_attempt', attempt_id=a.id) }}" class="btn btn-sm btn-secondary">Inspect / Grade</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 36px; text-align: center;">
+                <p style="color: var(--text-muted);">This student has not attempted any of your examinations yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Questions: {{ quiz.title }} — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo;
+            <a href="{{ url_for('teacher.quizzes') }}">My Examinations</a> &rsaquo;
+            <span>{{ quiz.title }}</span>
+        </div>
+        <h1 class="page-title">Manage Questions: {{ quiz.title }}</h1>
+        <p class="page-subtitle">Author all 8 question formats, attach diagrams/videos, edit items, or archive questions to Question Banks.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 10px;">
+        <a href="{{ url_for('teacher.preview_quiz', quiz_id=quiz.id) }}" class="btn btn-secondary">Preview Exam</a>
+        <a href="{{ url_for('teacher.smart_import', quiz_id=quiz.id) }}" class="btn btn-secondary">Smart Import</a>
+        <a href="{{ url_for('teacher.question_banks') }}" class="btn btn-secondary">Import from Bank</a>
+        <a href="{{ url_for('teacher.quizzes') }}" class="btn btn-primary">Done &rsaquo;</a>
+    </div>
+</div>
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px;">
+    <!-- Add Question Form -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Add New Question</h2>
+            <p class="card-subtitle" style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">MCQ, True/False, Short Answer, Matching, Essay, Fill-in-the-Blank, Multi-Answer, File Upload</p>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('teacher.manage_questions', quiz_id=quiz.id) }}" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="add_question">
+                {% set question = None %}
+                {% set form_prefix = 'addq' %}
+                {% include 'teacher/_question_form_fields.html' %}
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Question to Examination</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Questions List -->
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Questions in Exam ({{ questions|length }})</h2>
+            </div>
+            <span class="badge badge-primary">{{ questions|length }} Items</span>
+        </div>
+        <div class="card-body" style="padding: 16px; max-height: 820px; overflow-y: auto;">
+            {% if questions %}
+                {% for q in questions %}
+                <div style="padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 14px; background: var(--bg-surface);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+                        <div>
+                            <span class="badge badge-info">Q{{ loop.index }}</span>
+                            <span class="badge badge-secondary">{{ (q.question_type or 'mcq')|upper }}</span>
+                            <span class="badge badge-warning">{{ q.marks or 1.0 }} Marks</span>
+                            {% if q.difficulty %}
+                                <span class="badge badge-secondary">{{ q.difficulty|title }}</span>
+                            {% endif %}
+                        </div>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="{{ url_for('teacher.edit_question', question_id=q.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                            <form action="{{ url_for('teacher.delete_question_view', question_id=q.id) }}" method="POST" onsubmit="return confirm('Remove question Q{{ loop.index }}?');">
+                                <input type="hidden" name="quiz_id" value="{{ quiz.id }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div style="font-weight: 600; margin-bottom: 8px;">{{ q.question }}</div>
+
+                    {% if q.media_path %}
+                        <div style="margin-bottom: 8px;">
+                            <img src="{{ url_for('static', filename=q.media_path) }}" alt="Question diagram" style="max-height: 120px; border-radius: 6px; border: 1px solid var(--border-color);">
+                        </div>
+                    {% endif %}
+                    {% if q.embed_url %}
+                        <div style="font-size: 12px; color: var(--primary); margin-bottom: 8px;">Embedded Video: {{ q.embed_url }}</div>
+                    {% endif %}
+
+                    <div style="font-size: 12.5px; color: var(--text-muted);">
+                        Answer Key / Spec: <strong>{{ q.correct_answer }}</strong>
+                    </div>
+
+                    {% if banks %}
+                    <form method="POST" action="{{ url_for('teacher.manage_questions', quiz_id=quiz.id) }}" style="margin-top: 10px; display: flex; gap: 6px; align-items: center;">
+                        <input type="hidden" name="action" value="save_to_bank">
+                        <input type="hidden" name="question_id" value="{{ q.id }}">
+                        <select name="bank_id" class="form-control" style="font-size: 12px; padding: 4px 8px; height: auto;">
+                            {% for b in banks %}
+                                <option value="{{ b.id }}">{{ b.title }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-secondary" style="white-space: nowrap;">Save to Bank</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="text-align: center; padding: 48px 16px;">
+                    <p style="color: var(--text-muted);">No questions yet. Add questions using the form on the left or import from a Question Bank.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

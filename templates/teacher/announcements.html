@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Class Announcements — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>Announcements</span>
+        </div>
+        <h1 class="page-title">Broadcast Class Announcements</h1>
+        <p class="page-subtitle">Publish examination schedules, preparation tips, and course deadlines to students.</p>
+    </div>
+</div>
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- Post Announcement Form -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Post New Notice</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('teacher.announcements') }}">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="title" class="form-label">Announcement Title *</label>
+                    <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Midterm Examination Schedule Announcement" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="class_id" class="form-label">Broadcast Target Class</label>
+                    <select id="class_id" name="class_id" class="form-control">
+                        <option value="">-- Campus-Wide (All College Students) --</option>
+                        {% for c in classes %}
+                            <option value="{{ c.class_id }}">{{ c.class_name }} (Sec {{ c.section }}) — {{ c.subject }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="content" class="form-label">Notice Details &bull; Guidelines *</label>
+                    <textarea id="content" name="content" class="form-control" rows="5" placeholder="Write message to students..." required></textarea>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" name="is_urgent" value="1">
+                        <span style="font-weight: 700; color: var(--danger-text);">Mark as Urgent / Priority Alert</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Broadcast Announcement &rsaquo;
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Existing Announcements List -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.1rem;">Recent Broadcast Notices</h2>
+        </div>
+        <div class="card-body" style="padding: 16px; max-height: 640px; overflow-y: auto;">
+            {% if announcements %}
+                {% for a in announcements %}
+                <div style="padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 16px; background: var(--bg-surface);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div>
+                            {% if a.is_urgent %}
+                                <span class="badge badge-danger">Urgent</span>
+                            {% endif %}
+                            {% if a.class_name %}
+                                <span class="badge badge-info">{{ a.class_name }} (Sec {{ a.class_section }})</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Campus-Wide</span>
+                            {% endif %}
+                        </div>
+                        <span style="font-size: 11px; color: var(--text-muted);">{{ a.created_at }}</span>
+                    </div>
+                    <div style="font-weight: 700; font-size: 1rem; margin-bottom: 6px;">{{ a.title }}</div>
+                    <div style="white-space: pre-wrap; font-size: 0.9rem; color: var(--text-main); line-height: 1.5;">{{ a.content }}</div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+                        Author: <strong>{{ a.author_name or a.author_username }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" style="padding: 32px; text-align: center;">
+                    <p style="color: var(--text-muted);">No announcements published yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

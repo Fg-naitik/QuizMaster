@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Preview: {{ quiz.title }} — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.quizzes') }}">My Examinations</a> &rsaquo; <span>Preview</span>
+        </div>
+        <h1 class="page-title">Examination Preview: {{ quiz.title }}</h1>
+        <p class="page-subtitle">Duration: {{ quiz.duration }} mins &bull; Passing Threshold: {{ quiz.passing_marks }}% &bull; {{ questions|length }} Questions</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('teacher.manage_questions', quiz_id=quiz.id) }}" class="btn btn-primary">Back to Question Editor</a>
+    </div>
+</div>
+
+{% if quiz.instructions %}
+<div class="card" style="margin-bottom: 20px; border-left: 4px solid var(--primary); padding: 18px;">
+    <strong>Candidate Instructions:</strong>
+    <p style="margin: 6px 0 0 0; color: var(--text-muted);">{{ quiz.instructions }}</p>
+</div>
+{% endif %}
+
+{% for q in questions %}
+<div class="card" style="margin-bottom: 16px; padding: 20px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span class="badge badge-info">Question {{ loop.index }} &bull; {{ (q.question_type or 'mcq')|upper }}</span>
+        <span class="badge badge-secondary">{{ q.marks or 1.0 }} Marks</span>
+    </div>
+    <h3 style="font-size: 16px; margin-bottom: 12px;">{{ q.question }}</h3>
+
+    {% if q.media_path %}
+        <img src="{{ url_for('static', filename=q.media_path) }}" alt="Attachment" style="max-width: 100%; max-height: 240px; margin-bottom: 12px; border-radius: 8px;">
+    {% endif %}
+    {% if q.embed_url %}
+        <div style="margin-bottom: 12px;">
+            <iframe width="420" height="236" src="{{ q.embed_url }}" frameborder="0" allowfullscreen style="max-width: 100%; border-radius: 8px;"></iframe>
+        </div>
+    {% endif %}
+
+    {% set qt = (q.question_type or 'mcq') %}
+    {% if qt in ('mcq', 'multiple_answer') %}
+        <ul style="list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            {% if q.option_a %}<li><strong>A.</strong> {{ q.option_a }}</li>{% endif %}
+            {% if q.option_b %}<li><strong>B.</strong> {{ q.option_b }}</li>{% endif %}
+            {% if q.option_c %}<li><strong>C.</strong> {{ q.option_c }}</li>{% endif %}
+            {% if q.option_d %}<li><strong>D.</strong> {{ q.option_d }}</li>{% endif %}
+        </ul>
+    {% elif qt == 'true_false' %}
+        <div>Options: <strong>True</strong> / <strong>False</strong></div>
+    {% elif qt == 'matching' %}
+        <div style="font-size: 13px; color: var(--text-muted);">Interactive pair-matching dropdowns rendered for students.</div>
+    {% elif qt in ('short_answer', 'fill_blank') %}
+        <input type="text" class="form-control" placeholder="Student text input..." disabled>
+    {% elif qt == 'file_upload' %}
+        <div style="padding: 12px; border: 1px dashed var(--border-color); border-radius: 6px; color: var(--text-muted);">File Upload Input Box</div>
+    {% else %}
+        <textarea class="form-control" rows="3" placeholder="Student essay response area..." disabled></textarea>
+    {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Results Management — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>Results Center</span>
+        </div>
+        <h1 class="page-title">Examination Results &amp; Answer Sheets</h1>
+        <p class="page-subtitle">Filter candidate attempts by examination or class, inspect answers, print reports, or export CSV.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 10px;">
+        <a href="{{ url_for('teacher.export_results', quiz_id=selected_quiz_id, class_id=selected_class_id) }}" class="btn btn-secondary">Export CSV</a>
+        <a href="{{ url_for('teacher.export_results_advanced', report_format='xlsx', quiz_id=selected_quiz_id, class_id=selected_class_id) }}" class="btn btn-secondary">Excel</a>
+        <a href="{{ url_for('teacher.export_results_advanced', report_format='pdf', quiz_id=selected_quiz_id, class_id=selected_class_id) }}" class="btn btn-secondary">PDF</a>
+        <a href="{{ url_for('teacher.print_results_report', quiz_id=selected_quiz_id, class_id=selected_class_id) }}" target="_blank" class="btn btn-primary">Printable Report</a>
+    </div>
+</div>
+
+<!-- Filter Card -->
+<div class="card" style="padding: 16px; margin-bottom: 20px;">
+    <form method="GET" action="{{ url_for('teacher.results') }}" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <select name="quiz_id" class="form-control" style="max-width: 280px;">
+            <option value="">All My Examinations</option>
+            {% for q in quizzes %}
+                <option value="{{ q.id }}" {% if selected_quiz_id == q.id %}selected{% endif %}>{{ q.title }}</option>
+            {% endfor %}
+        </select>
+        <select name="class_id" class="form-control" style="max-width: 240px;">
+            <option value="">All My Classes</option>
+            {% for c in classes %}
+                <option value="{{ c.class_id }}" {% if selected_class_id == c.class_id %}selected{% endif %}>{{ c.class_name }} (Sec {{ c.section }})</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+        <a href="{{ url_for('teacher.results') }}" class="btn btn-secondary btn-sm">Reset</a>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if results %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Examination</th>
+                            <th>Class</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Outcome</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td>
+                                {% if r.is_guest %}
+                                    <strong>{{ r.guest_name or 'Guest' }}</strong> <span class="badge badge-info">Guest</span>
+                                {% else %}
+                                    <strong>{{ r.full_name or r.username }}</strong>
+                                    <div style="font-size: 11px; color: var(--text-muted);">{{ r.email }}</div>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ r.quiz_title }}</strong></td>
+                            <td>{% if r.class_name %}{{ r.class_name }} ({{ r.class_section }}){% else %}Campus-Wide{% endif %}</td>
+                            <td>{{ r.score }} / {{ r.max_marks or r.total_questions }}</td>
+                            <td><strong>{{ r.percentage }}%</strong></td>
+                            <td>
+                                {% if r.needs_manual_evaluation %}
+                                    <span class="badge badge-warning">Pending Grading</span>
+                                {% elif r.passed %}
+                                    <span class="badge badge-success">Passed</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Below Pass</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('teacher.evaluate_attempt', attempt_id=r.attempt_id) }}" class="btn btn-sm btn-secondary">
+                                    Answer Sheet
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 40px; text-align: center;">
+                <p style="color: var(--text-muted);">No examination attempts match the selected filters.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

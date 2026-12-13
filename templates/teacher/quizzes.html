@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}My Quizzes &amp; Examinations — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>My Examinations</span>
+        </div>
+        <h1 class="page-title">My Quizzes &amp; Examinations</h1>
+        <p class="page-subtitle">Author, configure schedules &amp; rules, publish, share links, monitor live sessions, and grade submissions.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 10px;">
+        <a href="{{ url_for('teacher.question_banks') }}" class="btn btn-secondary">Question Banks</a>
+        <a href="{{ url_for('teacher.create_quiz_view') }}" class="btn btn-primary">+ Create New Quiz</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding: 0;">
+        {% if quizzes %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Examination</th>
+                            <th>Target Class</th>
+                            <th>Status</th>
+                            <th>Questions</th>
+                            <th>Submissions</th>
+                            <th>Results</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in quizzes %}
+                        <tr>
+                            <td>
+                                <div>
+                                    <strong style="font-size: 0.95rem;">{{ q.title }}</strong>
+                                    {% if q.my_role != 'owner' %}
+                                        <span class="badge badge-info" style="font-size: 10px;">Shared ({{ q.my_role }})</span>
+                                    {% endif %}
+                                    {% if q.negative_marking %}
+                                        <span class="badge badge-warning" style="font-size: 10px;">Neg Marking</span>
+                                    {% endif %}
+                                    {% if q.access_mode in ('link', 'both') %}
+                                        <span class="badge badge-primary" style="font-size: 10px;">Link Enabled</span>
+                                    {% endif %}
+                                </div>
+                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+                                    {{ q.duration }} mins &bull; Pass: {{ q.passing_marks }}% &bull; Subject: {{ q.subject or 'General' }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if q.class_name %}
+                                    <strong>{{ q.class_name }}</strong>
+                                    <span class="badge badge-secondary">Sec {{ q.class_section }}</span>
+                                {% else %}
+                                    <span class="badge badge-info">Campus-Wide</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{{ url_for('teacher.toggle_publish', quiz_id=q.id) }}" method="POST" style="display: inline;">
+                                    {% if q.is_published %}
+                                        <button type="submit" class="badge badge-success" style="cursor: pointer; border: none;" title="Click to save as draft">
+                                            Published
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="badge badge-warning" style="cursor: pointer; border: none;" title="Click to publish">
+                                            Draft
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('teacher.manage_questions', quiz_id=q.id) }}" style="font-weight: 700; text-decoration: underline;">
+                                    {{ q.question_count }} items
+                                </a>
+                            </td>
+                            <td>
+                                <strong>{{ q.attempt_count }}</strong>
+                                {% if q.pending_evaluations and q.pending_evaluations > 0 %}
+                                    <span class="badge badge-warning">{{ q.pending_evaluations }} ungraded</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{{ url_for('teacher.toggle_results_publish', quiz_id=q.id) }}" method="POST" style="display: inline;">
+                                    {% if q.results_published %}
+                                        <button type="submit" class="badge badge-success" style="cursor: pointer; border: none;">Released</button>
+                                    {% else %}
+                                        <button type="submit" class="badge badge-secondary" style="cursor: pointer; border: none;">Hidden</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                    <a href="{{ url_for('teacher.manage_questions', quiz_id=q.id) }}" class="btn btn-sm btn-primary">Questions</a>
+                                    <a href="{{ url_for('teacher.assign_quiz', quiz_id=q.id) }}" class="btn btn-sm btn-secondary">Assign &amp; Share</a>
+                                    <a href="{{ url_for('teacher.preview_quiz', quiz_id=q.id) }}" class="btn btn-sm btn-secondary">Preview</a>
+                                    <a href="{{ url_for('teacher.monitor', quiz_id=q.id) }}" class="btn btn-sm btn-info">Monitor</a>
+                                    <a href="{{ url_for('teacher.edit_quiz', quiz_id=q.id) }}" class="btn btn-sm btn-secondary">Config</a>
+                                    <form action="{{ url_for('teacher.duplicate_quiz_view', quiz_id=q.id) }}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-secondary">Copy</button>
+                                    </form>
+                                    {% if q.my_role == 'owner' %}
+                                        <form action="{{ url_for('teacher.delete_quiz_view', quiz_id=q.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete this examination and all its records?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 48px 24px; text-align: center;">
+                <h3>No Quizzes Created Yet</h3>
+                <p style="color: var(--text-muted); max-width: 480px; margin: 8px auto 20px;">
+                    Create your first examination to assign questions, schedule start times, and monitor student progress.
+                </p>
+                <a href="{{ url_for('teacher.create_quiz_view') }}" class="btn btn-primary">Create Examination</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

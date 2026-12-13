@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Class Performance Analytics — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo; <span>Analytics</span>
+        </div>
+        <h1 class="page-title">Class Analytics &amp; Question Diagnostics</h1>
+        <p class="page-subtitle">Real-time performance distributions, pass/fail rates, subject averages, and question accuracy diagnostics.</p>
+    </div>
+    <div class="header-actions">
+        <form method="GET" action="{{ url_for('teacher.analytics') }}" style="display: flex; gap: 8px;">
+            <select name="class_id" class="form-control" onchange="this.form.submit()">
+                <option value="">All Assigned Classes</option>
+                {% for c in classes %}
+                    <option value="{{ c.class_id }}" {% if selected_class_id == c.class_id %}selected{% endif %}>
+                        {{ c.class_name }} (Sec {{ c.section }})
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- Summary KPIs -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ analytics.distribution.avg_percentage }}%</div>
+            <div class="stat-label">Overall Exam Average</div>
+            <div class="stat-subtext">{{ analytics.distribution.total_attempts }} evaluated attempts</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ analytics.distribution.highest_percentage }}%</div>
+            <div class="stat-label">Highest Score</div>
+            <div class="stat-subtext">Lowest: {{ analytics.distribution.lowest_percentage }}%</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value" style="color: var(--success-text);">{{ analytics.distribution.passed_count }}</div>
+            <div class="stat-label">Passed Attempts</div>
+            <div class="stat-subtext">{{ analytics.distribution.tier_distinction }} distinctions (&ge;80%)</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value" style="color: var(--danger-text);">{{ analytics.distribution.failed_count }}</div>
+            <div class="stat-label">Below Pass Threshold</div>
+            <div class="stat-subtext">Needs follow-up</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{% if analytics.timing.average_completion_seconds is not none %}{{ (analytics.timing.average_completion_seconds / 60)|round(1) }} min{% else %}Unavailable{% endif %}</div>
+            <div class="stat-label">Average Completion Time</div>
+            <div class="stat-subtext">{{ analytics.timing.completed_attempts }} completed · {{ analytics.timing.timed_out_attempts }} timed out</div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header"><div><h2 class="card-title" style="margin: 0; font-size: 1.05rem;">Topic Mastery</h2><p>Accuracy by tagged question topic from finalized responses.</p></div></div>
+    <div class="card-body" style="padding: 0;">
+        {% if analytics.topic_mastery %}
+            <div class="table-responsive"><table class="data-table"><thead><tr><th>Topic</th><th>Responses</th><th>Mastery</th></tr></thead><tbody>{% for topic in analytics.topic_mastery %}<tr><td><strong>{{ topic.topic }}</strong></td><td>{{ topic.response_count }}</td><td><span class="badge {% if topic.mastery_percentage >= 60 %}badge-success{% else %}badge-warning{% endif %}">{{ topic.mastery_percentage }}%</span></td></tr>{% endfor %}</tbody></table></div>
+        {% else %}
+            <div style="padding: 24px; text-align: center; color: var(--text-muted);">Tag questions with a topic and collect finalized responses to see topic mastery.</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header"><div><h2 class="card-title" style="margin: 0; font-size: 1.05rem;">Question Diagnostics</h2><p>Difficulty is the correct-response proportion. Discrimination compares top and bottom 27% score groups and is shown only with at least 10 responses.</p></div></div>
+    {% if analytics.question_diagnostics %}
+    <div class="table-responsive"><table class="data-table"><thead><tr><th>Question</th><th>Exam</th><th>Answered</th><th>Unanswered</th><th>Accuracy</th><th>Difficulty</th><th>Discrimination</th></tr></thead><tbody>{% for q in analytics.question_diagnostics %}<tr><td>{{ q.question[:70] }}{% if q.question|length > 70 %}...{% endif %}</td><td>{{ q.quiz_title }}</td><td>{{ q.answered_count }} / {{ q.eligible_attempts }}</td><td>{{ q.unanswered_count }}</td><td>{{ q.accuracy_pct if q.accuracy_pct is not none else 'Unavailable' }}{% if q.accuracy_pct is not none %}%{% endif %}</td><td>{{ q.difficulty_index if q.difficulty_index is not none else 'Unavailable' }}</td><td>{% if q.discrimination_index is not none %}{{ q.discrimination_index }}{% else %}<span title="At least 10 responses are required">Insufficient sample</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div style="padding: 24px; text-align: center; color: var(--text-muted);">No finalized response data is available for question diagnostics.</div>{% endif %}
+</div>
+
+<!-- Subject Performance Breakdown -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h2 class="card-title" style="margin: 0; font-size: 1.05rem;">Subject Performance Summary</h2>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if analytics.subject_performance %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Subject</th><th>Total Attempts</th><th>Average Percentage</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in analytics.subject_performance %}
+                        <tr>
+                            <td><strong>{{ s.subject_name }}</strong></td>
+                            <td>{{ s.attempts_count }}</td>
+                            <td><strong>{{ s.avg_pct }}%</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="padding: 24px; text-align: center; color: var(--text-muted);">No completed subject attempts recorded yet.</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.05rem;">Difficult Questions (Lowest Accuracy)</h2>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if analytics.hardest_questions %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead><tr><th>Question</th><th>Exam</th><th>Accuracy</th></tr></thead>
+                        <tbody>
+                            {% for q in analytics.hardest_questions %}
+                            <tr>
+                                <td>{{ q.question[:70] }}{% if q.question|length > 70 %}...{% endif %}</td>
+                                <td>{{ q.quiz_title }}</td>
+                                <td><strong style="color: var(--danger-text);">{{ q.accuracy_pct }}%</strong> ({{ q.total_answered }} resp)</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="padding: 32px; text-align: center; color: var(--text-muted);">No response data available yet.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.05rem;">Students Needing Academic Support (&lt;50%)</h2>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% if analytics.support_students %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead><tr><th>Student</th><th>Attempts</th><th>Average</th></tr></thead>
+                        <tbody>
+                            {% for s in analytics.support_students %}
+                            <tr>
+                                <td><a href="{{ url_for('teacher.student_detail', student_id=s.id) }}"><strong>{{ s.full_name or s.username }}</strong></a></td>
+                                <td>{{ s.attempts_count }}</td>
+                                <td><strong style="color: var(--danger-text);">{{ s.avg_score }}%</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="padding: 32px; text-align: center; color: var(--text-muted);">No students currently flagged below 50%.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

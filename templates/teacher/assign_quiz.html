@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Assign &amp; Share: {{ quiz.title }} — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo;
+            <a href="{{ url_for('teacher.quizzes') }}">My Examinations</a> &rsaquo;
+            <span>Assign &amp; Share</span>
+        </div>
+        <h1 class="page-title">Delivery, Assignments &amp; Collaboration: {{ quiz.title }}</h1>
+        <p class="page-subtitle">Assign to classes or students, copy link/embed URLs, and collaborate with peer teachers.</p>
+    </div>
+</div>
+
+<!-- Link & Embed Delivery Card -->
+<div class="card" style="margin-bottom: 24px; padding: 24px;">
+    <h2 style="font-size: 1.1rem; margin-bottom: 12px;">External Link &amp; Embedded Examination Delivery</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div>
+            <label class="form-label" style="font-size: 12px;">Direct Examination Link (Mode: <strong>{{ quiz.access_mode or 'registered' }}</strong>)</label>
+            <input type="text" class="form-control" readonly value="{{ url_for('delivery.link_landing', token=quiz.access_token or 'none', _external=True) }}" onclick="this.select();">
+        </div>
+        <div>
+            <label class="form-label" style="font-size: 12px;">Embed Iframe Code ({% if quiz.allow_embed %}Enabled{% else %}Disabled in Config{% endif %})</label>
+            <input type="text" class="form-control" readonly value='<iframe src="{{ url_for("delivery.embed_landing", token=quiz.access_token or "none", _external=True) }}" width="100%" height="720" frameborder="0"></iframe>' onclick="this.select();">
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- Assign to Class or Student -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.05rem;">Assign to Class or Individual Student</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('teacher.assign_quiz', quiz_id=quiz.id) }}" style="margin-bottom: 18px;">
+                <input type="hidden" name="action" value="assign_class">
+                <div style="display: flex; gap: 8px; align-items: flex-end;">
+                    <div style="flex: 1;">
+                        <label class="form-label">Class Section</label>
+                        <select name="class_id" class="form-control" required>
+                            {% for c in classes %}
+                                <option value="{{ c.class_id }}">{{ c.class_name }} (Sec {{ c.section }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Assign Class</button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ url_for('teacher.assign_quiz', quiz_id=quiz.id) }}" style="margin-bottom: 18px;">
+                <input type="hidden" name="action" value="assign_student">
+                <div style="display: flex; gap: 8px; align-items: flex-end;">
+                    <div style="flex: 1;">
+                        <label class="form-label">Individual Student</label>
+                        <select name="student_id" class="form-control" required>
+                            {% for s in students %}
+                                <option value="{{ s.id }}">{{ s.full_name or s.username }} (@{{ s.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-sm">Assign Student</button>
+                </div>
+            </form>
+
+            <h4 style="font-size: 13px; margin: 16px 0 8px 0;">Active Assignments ({{ assignments|length }})</h4>
+            {% if assignments %}
+                <ul style="list-style: none; padding: 0;">
+                    {% for a in assignments %}
+                    <li style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 13px;">
+                        <span>
+                            {% if a.class_name %}Class: <strong>{{ a.class_name }} (Sec {{ a.class_section }})</strong>
+                            {% else %}Student: <strong>{{ a.student_name or a.student_username }}</strong>{% endif %}
+                        </span>
+                        <form method="POST" action="{{ url_for('teacher.assign_quiz', quiz_id=quiz.id) }}">
+                            <input type="hidden" name="action" value="remove_assignment">
+                            <input type="hidden" name="assignment_id" value="{{ a.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="font-size: 12.5px; color: var(--text-muted);">No extra assignments added beyond the quiz's primary target class.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Peer Collaborators -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" style="margin: 0; font-size: 1.05rem;">Faculty Collaborators &amp; Assistant Teachers</h2>
+        </div>
+        <div class="card-body">
+            {% if peer_teachers %}
+            <form method="POST" action="{{ url_for('teacher.assign_quiz', quiz_id=quiz.id) }}" style="margin-bottom: 18px;">
+                <input type="hidden" name="action" value="add_collaborator">
+                <div style="display: flex; gap: 8px; align-items: flex-end;">
+                    <div style="flex: 2;">
+                        <label class="form-label">Peer Teacher</label>
+                        <select name="collaborator_id" class="form-control" required>
+                            {% for p in peer_teachers %}
+                                <option value="{{ p.id }}">{{ p.full_name or p.username }} (@{{ p.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="form-label">Permission</label>
+                        <select name="permission" class="form-control">
+                            <option value="edit">Edit &amp; Grade</option>
+                            <option value="grade">Grade Only</option>
+                            <option value="view">View Only</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Share</button>
+                </div>
+            </form>
+            {% else %}
+                <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px;">No other faculty members registered in your institution yet.</p>
+            {% endif %}
+
+            <h4 style="font-size: 13px; margin: 12px 0 8px 0;">Shared With ({{ collaborators|length }})</h4>
+            {% if collaborators %}
+                <ul style="list-style: none; padding: 0;">
+                    {% for col in collaborators %}
+                    <li style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 13px;">
+                        <span><strong>{{ col.full_name or col.username }}</strong> <span class="badge badge-info">{{ col.permission }}</span></span>
+                        <form method="POST" action="{{ url_for('teacher.assign_quiz', quiz_id=quiz.id) }}">
+                            <input type="hidden" name="action" value="remove_collaborator">
+                            <input type="hidden" name="collaborator_id" value="{{ col.teacher_id }}">
+                            <button type="submit" class="btn btn-sm btn-danger">Revoke</button>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="font-size: 12.5px; color: var(--text-muted);">Only you own and manage this examination.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

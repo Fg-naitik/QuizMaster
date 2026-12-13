@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Live Exam Monitor: {{ quiz.title }} — Faculty Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="breadcrumb">
+            <a href="{{ url_for('teacher.dashboard') }}">Faculty Cockpit</a> &rsaquo;
+            <a href="{{ url_for('teacher.quizzes') }}">My Examinations</a> &rsaquo;
+            <span>Live Monitor</span>
+        </div>
+        <h1 class="page-title">Live Examination Monitor: {{ quiz.title }}</h1>
+        <p class="page-subtitle">Real-time supervision cockpit. Track student participation, live timers, and submission latency.</p>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn btn-secondary" onclick="window.location.reload();">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+            Refresh Data
+        </button>
+        <a href="{{ url_for('teacher.manage_questions', quiz_id=quiz.id) }}" class="btn btn-primary">
+            Manage Questions
+        </a>
+    </div>
+</div>
+
+<!-- Live Supervision Metric Tiles -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon-wrapper primary">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ metrics.total_assigned }}</div>
+            <div class="stat-label">Assigned Candidates</div>
+            <div class="stat-subtext">{{ quiz.class_name or 'Institution-Wide' }}</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon-wrapper info">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ metrics.in_progress }}</div>
+            <div class="stat-label">In Progress</div>
+            <div class="stat-subtext">Currently writing assessment</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon-wrapper success">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ metrics.submitted }}</div>
+            <div class="stat-label">Submitted</div>
+            <div class="stat-subtext">Successfully recorded</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon-wrapper warning">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ metrics.not_started }}</div>
+            <div class="stat-label">Not Started</div>
+            <div class="stat-subtext">Candidates pending login</div>
+        </div>
+    </div>
+</div>
+
+<!-- Candidate Status Table -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 class="card-title" style="margin: 0;">Candidate Live Status Roster</h2>
+            <p class="card-subtitle" style="margin: 0; color: var(--text-muted); font-size: 0.85rem;">Live updates for candidates assigned to {{ quiz.title }}</p>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+            Auto-refresh recommended during active examinations
+        </div>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if students %}
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Student</th>
+                            <th>Status</th>
+                            <th>Started At</th>
+                            <th>Submitted At</th>
+                            <th>Latency Profiling</th>
+                            <th>Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>
+                                <strong style="font-family: var(--font-mono);">{{ s.roll_number or '—' }}</strong>
+                            </td>
+                            <td>
+                                <div style="font-weight: 600;">{{ s.full_name or s.username }}</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">{{ s.email }}</div>
+                            </td>
+                            <td>
+                                {% if not s.attempt_status %}
+                                    <span class="badge badge-secondary">Not Started</span>
+                                {% elif s.attempt_status == 'in_progress' %}
+                                    <span class="badge badge-info" style="display: inline-flex; align-items: center; gap: 4px;">
+                                        <span style="width: 6px; height: 6px; border-radius: 50%; background: #0284c7; animation: pulse 1.5s infinite;"></span>
+                                        In Progress
+                                    </span>
+                                {% elif s.attempt_status == 'completed' %}
+                                    {% if s.needs_manual_evaluation %}
+                                        <span class="badge badge-warning">Needs Grading</span>
+                                    {% else %}
+                                        <span class="badge badge-success">Submitted</span>
+                                    {% endif %}
+                                {% elif s.attempt_status == 'timed_out' %}
+                                    <span class="badge badge-danger">Timed Out</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ s.started_at or '—' }}</td>
+                            <td>{{ s.submitted_at or '—' }}</td>
+                            <td>
+                                {% if s.submission_latency_ms %}
+                                    <span style="font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--success-text);">
+                                        {{ s.submission_latency_ms }} ms
+                                    </span>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if s.score is not none %}
+                                    <strong>{{ s.score }}</strong> / {{ s.total_questions }} ({{ s.percentage }}%)
+                                {% else %}
+                                    <span style="color: var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if s.attempt_id %}
+                                    {% if s.needs_manual_evaluation %}
+                                        <a href="{{ url_for('teacher.evaluate_attempt', attempt_id=s.attempt_id) }}" class="btn btn-sm btn-warning">
+                                            Grade
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('teacher.evaluate_attempt', attempt_id=s.attempt_id) }}" class="btn btn-sm btn-secondary">
+                                            Inspect
+                                        </a>
+                                    {% endif %}
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size: 11px;">Waiting</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state" style="padding: 40px; text-align: center;">
+                <p style="color: var(--text-muted);">No students assigned to take this examination.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
