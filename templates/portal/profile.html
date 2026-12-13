@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Profile settings | QuizMaster{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title-group"><div class="page-eyebrow">Account</div><h1>Profile settings</h1><p>Keep your contact details current for examination communication.</p></div></div>
+<div class="form-card" style="max-width:720px"><form method="post" class="prevent-double-submit"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-row"><div class="form-group"><label>Full name</label><input class="form-control" name="full_name" required maxlength="160" value="{{ profile.full_name or profile.username }}"></div><div class="form-group"><label>Username</label><input class="form-control" value="{{ profile.username }}" disabled></div></div><div class="form-group"><label>Email address</label><input class="form-control" type="email" name="email" required maxlength="254" value="{{ profile.email }}"></div><p class="form-hint">Role: {{ profile.role|replace('_', ' ')|title }}. Password changes remain managed through the existing account support process.</p><button class="btn btn-primary">Save profile</button></form></div>
+{% endblock %}
