@@ -4,6 +4,11 @@
 
 QuizMaster is a full-stack web application designed for interactive online assessments and practice testing. It provides learners with timed quizzes, instant evaluation, and detailed answer reviews, while equipping administrators with intuitive tools to author curriculum, manage question banks, and export grade records.
 
+It is a BBAT104 Fundamentals of TQM course project for the 2026-27 academic
+session. The product has exactly three role-based portals: Admin, Teacher, and
+Student. It is a self-hosted Flask application; this repository does not
+provision cloud infrastructure or a hosted service.
+
 ---
 
 ## Features
@@ -116,24 +121,40 @@ source venv/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
-### 4. Initialize Database
-Set unique bootstrap credentials before first initialization. Existing accounts are never overwritten by initialization.
+### 4. Configure the Environment
+
+Review [`.env.example`](.env.example) for every supported environment variable.
+It is a safe placeholder reference only: QuizMaster does not automatically load
+a `.env` file, so set values in the actual shell or deployment environment. Do
+not commit a real `.env` file, credentials, database file, uploads, or personal
+records.
+
+At minimum, set a unique session key and bootstrap passwords before a first
+local initialization:
 
 ```powershell
 $env:SECRET_KEY = "replace-with-a-long-random-session-key"
 $env:ADMIN_PASSWORD = "replace-with-a-strong-admin-password"
 $env:STUDENT_PASSWORD = "replace-with-a-safe-demo-student-password"
 $env:TEACHER_PASSWORD = "replace-with-a-safe-demo-teacher-password"
+```
+
+### 5. Initialize Database
+Set unique bootstrap credentials before first initialization. Existing accounts are never overwritten by initialization.
+
+```powershell
 .\venv\Scripts\python.exe database.py
 ```
 
-### 5. Run the Automated Test Suite
+### 6. Run the Automated Test Suite
 Tests redirect module bootstrap initialization and every test case to disposable temporary SQLite databases; they do not reset or target `quiz.db`.
 
 ```powershell
 .\venv\Scripts\python.exe -m pytest -q
 ```
-*Latest verified output: 82 passed in 179.07 seconds.*
+The latest observed command and result are recorded in
+[`TEST_REPORT.md`](TEST_REPORT.md); do not treat an older duration as a current
+performance guarantee.
 
 ### Smart Question Import and local OCR
 
@@ -163,7 +184,7 @@ $env:MAX_CONTENT_LENGTH = 52428800
 
 Source papers are stored below the private `uploads/smart_imports` area, never under `static`. They are removed when an import is completed, cancelled, or fails. Pending review sources remain available only to the importing teacher. OCR confidence is shown only when Tesseract provides real confidence data; handwriting, complex tables, diagrams, and equations require teacher verification.
 
-### 6. Start the Development Server
+### 7. Start the Development Server
 ```powershell
 .\venv\Scripts\python.exe app.py
 ```
@@ -214,14 +235,35 @@ The repository includes a comprehensive automated test suite in the `tests/` dir
 | `test_question_banks_and_types.py` | Banks & 8 Formats | Bank CSV import/export, all 8 formats, partial credit, upload security |
 | `test_delivery_security_certificates.py` | Multi-Tenant & Security | College isolation, link/guest mode, certificates, REST API, CSRF |
 | `test_smart_import.py` | Smart Question Import | Digital/scanned PDF and image import paths, parsing, answer-key and marks detection, review/commit, cleanup, duplicate-safe validation, authorization, and tenant isolation |
+| `test_review34_enhancements.py` | Review evidence controls | Append-only risk/issue history, scoped reports, and role-safe quality data |
+| `test_academic_analytics.py` | Academic analytics | Filter validation and role-scoped reporting |
 
 ---
 
 ## Documentation Links
 
+- [Documentation index](docs/README.md) - Available application and academic deliverables, plus documented evidence gaps.
+- [College Review 3 & 4 evidence pack](docs/college_review/README.md) - Traceability, roles, TQM review material, test cases, and verification boundaries.
+- [Test report](TEST_REPORT.md) - Actual local verification commands and outcomes.
+
 - [User Manual](docs/USER_MANUAL.md) — Step-by-step numbered guide for learners and administrators.
 - [Software Requirements Specification](docs/SRS.md) — Product requirements, functional scope, and acceptance criteria.
 - [System Architecture Specification](docs/SYSTEM_ARCHITECTURE.md) — Modular architecture, database schemas, and workflows.
+
+---
+
+## Known Limitations
+
+- QuizMaster is not deployed or hosted by this repository. Local operators are
+  responsible for secrets, backups, access control, and dependency updates.
+- Image and scanned-PDF imports require a locally installed Tesseract runtime;
+  complex layouts, tables, equations, and handwriting still require teacher
+  review before saving.
+- The tracked review evidence includes a workbook preview, not completed
+  editable Excel workbooks; the export-runtime limitation is recorded in the
+  verification documentation.
+- No authenticated product screenshot set is tracked. Any public screenshots
+  should use synthetic data and exclude answer keys and user records.
 
 ---
 
