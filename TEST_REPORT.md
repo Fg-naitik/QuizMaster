@@ -243,3 +243,16 @@ This read-only closeout confirmed the current three-portal implementation and al
 
 The suite ran against its isolated temporary databases. No production database, local credentials, uploads, or Git remote were used.
 
+## GitHub publication preflight - 18 December 2026
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q
+# 82 passed in 175.22s (0:02:55)
+```
+
+This release-preparation rerun used pytest's isolated temporary databases. No
+production database, uploads, local credentials, Git remote, or GitHub account
+was used. The repository now includes a GitHub Actions workflow for the same
+command, but it has not executed because no remote repository has been created
+or configured.
+
