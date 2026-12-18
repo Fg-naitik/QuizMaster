@@ -14,6 +14,8 @@ ENV/
 .pytest_cache/
 .coverage
 htmlcov/
+.mypy_cache/
+.ruff_cache/
 
 # Local databases, backups & logs
 *.db
@@ -41,6 +43,10 @@ htmlcov/
 *credentials*.local.*
 *secret*.local.*
 *token*.local.*
+*password*.local.*
+*api*key*.local.*
+*apikey*.local.*
+*.private.*
 
 # Generated personal data, imports, reports & temporary artifacts
 uploads/
@@ -49,6 +55,9 @@ output/
 reports/
 scratch/
 demo_credentials.local.txt
+*.tmp
+*.temp
+*.swp
 
 # IDEs & OS files
 .vscode/
