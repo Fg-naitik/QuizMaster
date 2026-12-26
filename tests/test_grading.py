@@ -3,9 +3,27 @@ Core Automatic Grading & Latency Performance Automated Tests
 """
 
 import time
+import pytest
 from services.grading_service import grade_attempt
 from services.quiz_service import start_quiz_attempt
 from database import get_db_connection
+
+
+@pytest.mark.parametrize('threshold, expected_pass', [(0, True), (40, False)])
+def test_passing_threshold_and_certificate_for_zero_score(temp_db, threshold, expected_pass):
+    conn = get_db_connection(temp_db)
+    conn.execute('UPDATE quizzes SET passing_marks = ?, results_published = 1 WHERE id = 1', (threshold,))
+    conn.commit()
+    conn.close()
+    attempt_id, _, _ = start_quiz_attempt(user_id=2, quiz_id=1, db_path=temp_db)
+    result = grade_attempt(attempt_id, {}, user_id=2, db_path=temp_db)
+    conn = get_db_connection(temp_db)
+    persisted = conn.execute('SELECT passed FROM quiz_attempts WHERE id = ?', (attempt_id,)).fetchone()
+    certificate = conn.execute('SELECT id FROM certificates WHERE attempt_id = ?', (attempt_id,)).fetchone()
+    conn.close()
+    assert result['percentage'] == 0
+    assert bool(persisted['passed']) is expected_pass
+    assert bool(certificate) is expected_pass
 
 
 def test_grading_service_all_correct(temp_db):

@@ -115,7 +115,7 @@ def grade_attempt(attempt_id, user_answers, user_id=None, is_timeout=False, uplo
             }
 
         quiz_id = attempt["quiz_id"]
-        passing_marks = float(attempt["passing_marks"] or 40.0)
+        passing_marks = float(attempt["passing_marks"])
         quiz_neg_enabled = bool(attempt["quiz_negative_marking"])
 
         # The timer is authoritative on the server.  A student can submit a

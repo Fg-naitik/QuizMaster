@@ -62,7 +62,7 @@ def issue_certificate_if_eligible(attempt_id, db_path=None):
         conn.close()
         return None
 
-    passing_marks = float(row["passing_marks"] or 40.0)
+    passing_marks = float(row["passing_marks"])
     pct = float(row["percentage"] or 0.0)
     if pct < passing_marks:
         conn.close()

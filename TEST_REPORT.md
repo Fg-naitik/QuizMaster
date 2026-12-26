@@ -256,3 +256,32 @@ was used. The repository now includes a GitHub Actions workflow for the same
 command, but it has not executed because no remote repository has been created
 or configured.
 
+## Teacher workbook review baseline - 26 December 2026
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q
+# 82 passed in 181.96s (0:03:01)
+```
+
+The suite used disposable test databases. A separate disposable-database check
+reproduced a grading defect: with the allowed passing threshold set to 0% and
+an objectively graded score of 0%, the recorded `passed` value was 0 and no
+certificate was issued. The preliminary analysis is recorded in
+`docs/college_review/TEACHER_WORKBOOK_REVIEW_IN_PROGRESS.md`. No correction or
+post-fix regression result is claimed.
+
+## Zero-threshold grading correction - 26 December 2026
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q tests\test_grading.py::test_passing_threshold_and_certificate_for_zero_score tests\test_teacher_portal.py::test_zero_passing_threshold_survives_edit_and_manual_grading
+# Before correction: 2 failed, 1 passed in 7.62s
+# After correction: 3 passed in 6.99s
+
+.\venv\Scripts\python.exe -m pytest -q
+# 85 passed in 195.14s (0:03:15)
+```
+
+Tests used temporary databases. The correction does not modify existing
+attempts or certificates. The PDCA record and scope are documented in
+`docs/college_review/PDCA_ZERO_THRESHOLD.md`.
+

@@ -1056,7 +1056,7 @@ def save_manual_evaluation(attempt_id, teacher_id, college_id, evaluation_payloa
             max_marks = float(max_row["max_marks"]) if max_row and max_row["max_marks"] > 0 else 1.0
 
     percentage = round((max(0.0, total_score) / max_marks) * 100.0, 2)
-    passing_marks = float(attempt["passing_marks"] or 40.0)
+    passing_marks = float(attempt["passing_marks"])
     passed = 1 if percentage >= passing_marks else 0
     clean_total = int(total_score) if total_score.is_integer() else total_score
 

@@ -216,3 +216,55 @@ def test_teacher_manual_evaluation_and_quiz_lifecycle(client, temp_db):
     analytics_resp = client.get("/teacher/analytics")
     assert analytics_resp.status_code == 200
     assert b"80.0%" in analytics_resp.data
+
+
+def test_zero_passing_threshold_survives_edit_and_manual_grading(client, temp_db):
+    _login(client, "teacher", "teacher123")
+    client.post('/teacher/quizzes/create', data={
+        'title': 'Zero Threshold Essay', 'duration': '30', 'class_id': '1',
+        'passing_marks': '0', 'results_published': '1',
+    })
+    conn = get_db_connection(temp_db)
+    quiz_id = conn.execute("SELECT id FROM quizzes WHERE title = 'Zero Threshold Essay'").fetchone()['id']
+    conn.close()
+    edit = client.get(f'/teacher/quizzes/{quiz_id}/edit')
+    from html.parser import HTMLParser
+
+    class PassingInput(HTMLParser):
+        value = None
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == 'input' and attrs.get('name') == 'passing_marks':
+                self.value = attrs.get('value')
+
+    parser = PassingInput()
+    parser.feed(edit.get_data(as_text=True))
+    assert parser.value in ('0', '0.0')
+    client.post(f'/teacher/quizzes/{quiz_id}/questions', data={
+        'action': 'add_question', 'question_type': 'descriptive',
+        'question': 'Explain the example.', 'marks': '1', 'desc_rubric': 'Explanation',
+    })
+    conn = get_db_connection(temp_db)
+    question_id = conn.execute('SELECT id FROM questions WHERE quiz_id = ?', (quiz_id,)).fetchone()['id']
+    conn.close()
+    client.get('/logout')
+    _login(client, 'student', 'student123')
+    client.post(f'/student/quizzes/{quiz_id}/start')
+    conn = get_db_connection(temp_db)
+    attempt_id = conn.execute('SELECT id FROM quiz_attempts WHERE quiz_id = ? AND user_id = 2', (quiz_id,)).fetchone()['id']
+    conn.close()
+    client.post(f'/student/attempts/{attempt_id}/submit', data={f'question_{question_id}': 'Example'})
+    conn = get_db_connection(temp_db)
+    assert conn.execute('SELECT needs_manual_evaluation FROM quiz_attempts WHERE id = ?', (attempt_id,)).fetchone()[0] == 1
+    assert conn.execute('SELECT id FROM certificates WHERE attempt_id = ?', (attempt_id,)).fetchone() is None
+    conn.close()
+    client.get('/logout')
+    _login(client, 'teacher', 'teacher123')
+    client.post(f'/teacher/evaluations/{attempt_id}', data={f'marks_{question_id}': '0'})
+    conn = get_db_connection(temp_db)
+    attempt = conn.execute('SELECT percentage, passed, needs_manual_evaluation FROM quiz_attempts WHERE id = ?', (attempt_id,)).fetchone()
+    certificate = conn.execute('SELECT id FROM certificates WHERE attempt_id = ?', (attempt_id,)).fetchone()
+    conn.close()
+    assert tuple(attempt) == (0.0, 1, 0)
+    assert certificate is not None
